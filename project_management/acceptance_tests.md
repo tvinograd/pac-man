@@ -1,0 +1,82 @@
+# Acceptance test plan
+
+Tests against the subject (v1.5), grouped by chapter. Run them from a fresh clone
+into an empty folder. Fill in the result (+/-) and the date or commit. If a test fails, add the
+Jira bug key; bug tickets reference the test ID (e.g. `AT-CFG-03`).
+
+| ID | Scenario | Expected | Owner | Result | Date / bug |
+|---|---|---|---|---|---|
+| **III — General rules and Makefile** | | | | | |
+| AT-GEN-01 | Run `make install`, `run`, `debug`, `clean`, `lint` | Every rule exists and works | Ainur | | |
+| AT-GEN-02 | `make lint` | flake8 and mypy report no errors and no warnings | both | | |
+| AT-GEN-03 | Watch every run in this table | Never a Python traceback | both | | |
+| AT-GEN-04 | Several start → finish → menu cycles, close the window from each screen | No crash, no growing memory use | both | | |
+| **V.1 — Usage** | | | | | |
+| AT-CLI-01 | Run with 0 args and with 2 args | Clear usage message, no traceback | Ainur | | |
+| AT-CLI-02 | Missing file, a directory, a non-JSON file | Clear message, no traceback | Ainur | | |
+| AT-CLI-03 | Read the Makefile, run `make run` | Runs `pac-man.py config.json` | Ainur | | |
+| **V.2–V.3 — Configuration** | | | | | |
+| AT-CFG-01 | Config with `#` comment lines | Comments ignored, game starts | Ainur | | |
+| AT-CFG-02 | Add an unknown key | Ignored | Ainur | | |
+| AT-CFG-03 | Remove required keys | Defaults used, warning logged | Ainur | | |
+| AT-CFG-04 | Wrong types, negative lives, huge or tiny maze size | Clamped to safe values, warning logged, game continues | Ainur | | |
+| AT-CFG-05 | Change lives, points, level time, seed | The game reflects the new values | Ainur | | |
+| **V.4 — Maze generator integration** | | | | | |
+| AT-MAZE-01 | Re-install the wheel (`make install`), play | The game still works. The adapter calls `MazeGenerator(..., perfect=False)` | Tanya | | |
+| AT-MAZE-02 | Force a generator failure (invalid size or generator error) | Clear message, back to the menu, no traceback | Tanya | | |
+| **V.5 — Highscores** | | | | | |
+| AT-HS-01 | No highscore file → play → enter name → quit → restart | The score appears in the menu's highscore view | Ainur | | |
+| AT-HS-02 | Corrupt JSON, wrong structure, read-only folder | No crash. Board reset or kept, clear message | Ainur | | |
+| AT-HS-03 | Name with 11+ characters, symbols, empty name | Rejected or trimmed to ≤10 alphanumeric/space characters | Ainur | | |
+| AT-HS-04 | Save 11+ scores | Exactly 10 kept, sorted by score | Ainur | | |
+| **VI.1 — Level structure** | | | | | |
+| AT-LVL-01 | Start two new games | Level 1 maze identical (fixed seed) | Tanya | | |
+| AT-LVL-02 | Reach level 2 in two new games | Mazes differ | Tanya | | |
+| AT-LVL-03 | Inspect level 1 | Walls and corridors, pacgums in most corridors, 4 super-pacgums and 4 ghosts in the corners, player in the middle | Tanya | | |
+| **VI.2 — Player** | | | | | |
+| AT-PLR-01 | Arrow keys (and WASD if supported), push into walls | Moves in 4 directions, never crosses a wall | Tanya | | |
+| AT-PLR-02 | Get caught by a ghost | One life lost, respawn in the middle. 3 lives at start. Game over at 0 | Tanya | | |
+| AT-PLR-03 | Eat every pacgum | Level won, next level starts | Tanya | | |
+| **VI.3 — Ghosts** | | | | | |
+| AT-GHO-01 | Watch the ghosts | They move through corridors on their own and chase the player | Tanya | | |
+| AT-GHO-02 | Eat a super-pacgum, catch a ghost | Ghosts flee while edible. An eaten ghost respawns in its corner after a delay | Tanya | | |
+| **VI.4 / VI.6 — Pacgums and scoring** | | | | | |
+| AT-SCO-01 | Eat a pacgum, a super-pacgum, a ghost | Score shown in the HUD increases by X / Y / Z from the config | Tanya | | |
+| AT-SCO-02 | Eat a super-pacgum and wait | Ghosts return to chasing after the configured time | Tanya | | |
+| AT-SCO-03 | Lose a life, lose a level | Score unchanged (never decreases) | Tanya | | |
+| **VI.5 — Cheat mode** | | | | | |
+| AT-CHT-01 | Use each cheat: invincible, skip level, freeze, +lives, speed | Each works and is listed in the instructions | Tanya + Ainur | | |
+| AT-CHT-02 | Skip the last level with the cheat | Real Victory screen and name entry | Tanya | | |
+| **VI.7 — Game progression** | | | | | |
+| AT-PRG-01 | New game → lose lives, eat pellets → win or lose → enter name → menu | Works end to end | Tanya | | |
+| AT-PRG-02 | Clear levels | ≥10 levels. Score and lives kept between levels | Tanya | | |
+| AT-PRG-03 | Let the level timer run out | The documented time-out rule is applied | Tanya | | |
+| AT-PRG-04 | Pause and resume during play | Game and timers stop, then continue | Tanya | | |
+| **VI.8 — User interface** | | | | | |
+| AT-UI-01 | Open the game | Start Game, View Highscores, Instructions (controls and rules), Exit all work | Ainur | | |
+| AT-UI-02 | Play | Score, lives, level and remaining time always visible | Ainur | | |
+| AT-UI-03 | Pause | Resume and Return to main menu both work | Ainur | | |
+| AT-UI-04 | Lose, then win | Game Over: final score + name entry. Victory: final score, congratulations + name entry | Ainur | | |
+| **IV — Architecture** | | | | | |
+| AT-ARC-01 | Walk through the classes | One class per logic element, shared behaviour in base classes | Tanya | | |
+| AT-ARC-02 | Compare the graphics calls in the code with our list of MLX equivalents | Every call has an MLX equivalent | Ainur | | |
+| **VII — Packaging** | | | | | |
+| AT-PKG-01 | Download from the gaming platform on a clean machine and play | Fully functional, instructions included | Ainur | | |
+| AT-PKG-02 | Rebuild from the repo root with the packaging script | Build succeeds and runs | Ainur | | |
+| **VIII — Project management** | | | | | |
+| AT-PM-01 | Open `project_management/` | `team.md`, `timeline.md` and this file are up to date | both | | |
+| **IX — README** | | | | | |
+| AT-RDM-01 | Read `README.md` | Italic first line, Description, Instructions, Resources (with AI use), plus Configuration, Highscore, Maze Generation, Implementation, General Software Architecture, Project Management | both | | |
+
+## Lessons from our peers
+- Pause in the middle of frightened mode for longer than its remaining time. After Resume the
+  effect is still active.
+- Freeze ghosts, then eat a super-pacgum. Frozen ghosts become edible and can be eaten.
+- Last pellet eaten and last life lost on the same tick: the game is lost.
+- Run the packaged binary from another folder with a relative config path. The config loads,
+  assets load and the score is saved.
+- Cheat flags are reset when a new game starts.
+
+## Bugs found / fixed
+| Bug key | Test ID | Date | Description (config, seed, steps) | Found by | Fixed in PR | Verified |
+|---|---|---|---|---|---|---|

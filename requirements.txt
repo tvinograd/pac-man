@@ -1,0 +1,5 @@
+# Runtime (graphics library)
+
+# Development (lint)
+flake8>=7.0
+mypy>=1.10
