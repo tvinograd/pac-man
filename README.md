@@ -1,0 +1,83 @@
+*This project has been created as part of the 42 curriculum by tvinogra, aakhmeto.*
+
+# Pac-Man
+
+> Status: project set-up. Sections marked **TODO** are filled in as the matching Jira tickets are
+> completed.
+
+## Description
+A playable maze-chase game written in Python with an object-oriented, modular architecture.
+Each level is a maze produced by the A-Maze-ing package assigned to us. The
+player eats pacgums while four ghosts chase them. A super-pacgum makes the ghosts edible for a
+short time. The game has at least 10 levels, each with a time limit, a persistent Top 10
+highscore board, a cheat mode for evaluation, and a packaged build on a gaming platform.
+
+## Instructions
+Requirements: Python 3.10+, `make`, a desktop session able to open a window.
+
+```bash
+make install      # creates .venv and installs the assigned maze wheel and project dependencies
+make run          # = .venv/bin/python pac-man.py config.json
+python3 pac-man.py config.json   # same, from inside the virtualenv
+make lint         # flake8 + mypy with the subject's flags
+make debug        # run under pdb
+make clean        # remove caches and build output
+```
+
+Controls: arrow keys or WASD to move, **TODO** pause key, **TODO** cheat keys.
+
+Packaged build: **TODO** gaming platform link and access instructions.
+
+## Configuration
+The config file is JSON. Lines starting with `#` are comments and are ignored. Unknown keys are
+ignored; missing or invalid values are replaced by safe defaults with a warning.
+
+**TODO** (PAC-6): table of every key, its type, allowed range and default.
+
+## Highscore
+**TODO** (PAC-10): storage location and format, validation rules (name 1–10 alphanumeric/space
+characters, non-negative integer score, Top 10), behaviour on a missing or corrupt file, and why we
+chose this design.
+
+## Maze Generation
+Mazes come from the assigned package `mazegenerator` 2.1.0, installed unmodified from
+`mazegenerator-2.1.0-py3-none-any.whl`. We call
+`MazeGenerator(size=(width, height), perfect=False, seed=...)` and read `.maze`, a `grid[y][x]` of
+wall bit masks (N=1, E=2, S=4, W=8). Level 1 uses a fixed seed; later levels use a new random seed.
+
+What we found in the package's source, and how we handle it:
+- The constructor takes `size=(width, height)`. The `width=`/`height=` example in the package's own
+  README does not match the code.
+- `seed=0` means fully random.
+- Cells equal to `15` are the closed "42" logo block in the centre, so the exact middle is usually
+  a wall. The player spawns on the nearest reachable cell, and no pacgums are placed on closed
+  cells. The block is skipped for mazes smaller than 14×10.
+- Errors are printed, not raised. Our adapter wraps the call and validates the grid itself.
+- Generating a maze re-seeds Python's global `random`, so the game uses its own `random.Random`.
+- With `perfect=False`, version 2.1.0 removes dead ends, which suits a chase game.
+
+**TODO** (PAC-3): final adapter design, error handling and spawn placement.
+
+## Implementation
+**TODO**: game loop, movement and collision, ghost AI, timers, cheat mode, time-out rule.
+
+## General Software Architecture
+**TODO**: module and class diagram (application layer, game core, maze adapter, renderer, storage)
+and how they communicate through `pacman/contracts.py`.
+
+## Project Management
+We used a Jira Kanban board (key `PAC`), one branch and one cross-reviewed pull request per ticket,
+and three documents in [project_management/](project_management/):
+[team.md](project_management/team.md) (roles, work split, how we work, decisions, blockers),
+[timeline.md](project_management/timeline.md) (plan vs actual, weekly log) and
+[acceptance_tests.md](project_management/acceptance_tests.md) (tests and bugs).
+
+## Resources
+- Subject v1.5
+- [Python `json` module](https://docs.python.org/3/library/json.html)
+- **TODO**: articles on ghost AI and pathfinding (BFS)
+
+### Use of AI
+**TODO**, kept up to date during the project: task / file or section / what AI contributed / how
+it was checked / who reviewed it. So far: AI helped draft the project plan and document templates; both members
+reviewed and adjusted them.
