@@ -15,4 +15,4 @@ Planned on 2026-12-02. At each weekly review: fill in the actual end date and ad
 ## Weekly log
 | Week of | Done | Next | Forecast change |
 |---|---|---|---|
-| 2026-11-30 | Subject analysed, wheel inspected, work split, tools agreed, repo prepared | M0: repo + Jira live, PAC-1, PAC-2 | — |
+| 2026-11-30 | Subject analysed, wheel inspected, work split, tools agreed, D1-D3. Repo set up (PR #1 merged), Jira live. PAC-1 drafted: contracts, tick rules, D4-D7 | PAC-2, graphics library choice, start PAC-3 | M0 late, ~12-09 |
