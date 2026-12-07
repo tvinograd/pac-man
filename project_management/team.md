@@ -38,7 +38,15 @@ rehearsal. README: each of us writes the sections for our own parts.
 |---|---|---|---|---|---|
 
 ## Who did what
-Filled in at the end from Jira and merged PRs.
+Record completed work from Jira and merged PRs.
 
 | Feature / module | Author | Reviewer | Tickets / PRs |
 |---|---|---|---|
+| Shared contract and game tick rules | Tanya | Ainur | [PAC-1](https://frommonday.atlassian.net/browse/PAC-1), [PR #2](https://github.com/tvinograd/pac-man/pull/2) |
+
+## Risks
+
+| Risk | How we will check it | Owner | Ticket |
+|---|---|---|---|
+| The graphics library may fail to run on the target Linux setup or use calls that the Subject does not allow. | Test a small window, keyboard input, drawing, and text on the target Linux setup. If we use an MLX alternative, check each call against MLX. | Ainur | PAC-13 |
+| The game package may only work on the machine that built it. | Tanya downloads the release from itch.io and tries it in a clean environment. Check that the game starts, loads its config, and saves a score. | Ainur | PAC-11 |
