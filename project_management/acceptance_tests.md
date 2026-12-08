@@ -7,14 +7,14 @@ Jira bug key; bug tickets reference the test ID (e.g. `AT-CFG-03`).
 | ID | Scenario | Expected | Owner | Result | Date / bug |
 |---|---|---|---|---|---|
 | **III — General rules and Makefile** | | | | | |
-| AT-GEN-01 | Run `make install`, `run`, `debug`, `clean`, `lint` | Every rule exists and works | Ainur | | |
-| AT-GEN-02 | `make lint` | flake8 and mypy report no errors and no warnings | both | | |
+| AT-GEN-01 | Run `make install`, `run`, `debug`, `clean`, `lint` | Every rule exists and works | Ainur | Local check: install, run with a temporary JSON file, and lint passed. Debug and clean are still to check. | 2026-12-07, PAC-2 |
+| AT-GEN-02 | `make lint` | flake8 and mypy report no errors and no warnings | both | Passed locally after adding a newline at the end of `pac-man.py`. | 2026-12-07, PAC-2 |
 | AT-GEN-03 | Watch every run in this table | Never a Python traceback | both | | |
 | AT-GEN-04 | Several start → finish → menu cycles, close the window from each screen | No crash, no growing memory use | both | | |
 | **V.1 — Usage** | | | | | |
-| AT-CLI-01 | Run with 0 args and with 2 args | Clear usage message, no traceback | Ainur | | |
-| AT-CLI-02 | Missing file, a directory, a non-JSON file | Clear message, no traceback | Ainur | | |
-| AT-CLI-03 | Read the Makefile, run `make run` | Runs `pac-man.py config.json` | Ainur | | |
+| AT-CLI-01 | Run with 0 args and with 2 args | Clear usage message, no traceback | Ainur | Local check: no arguments showed the usage message. Two arguments are still to check. | 2026-12-07, PAC-2 |
+| AT-CLI-02 | Missing file, a directory, a non-JSON file | Clear message, no traceback | Ainur | All three cases are still to check. | |
+| AT-CLI-03 | Read the Makefile, run `make run` | Runs `pac-man.py config.json` | Ainur | Local check: `make run CONFIG="$demo_config"` printed the path to the temporary JSON file. The default `config.json` launch is still to check. | 2026-12-07, PAC-2 |
 | **V.2–V.3 — Configuration** | | | | | |
 | AT-CFG-01 | Config with `#` comment lines | Comments ignored, game starts | Ainur | | |
 | AT-CFG-02 | Add an unknown key | Ignored | Ainur | | |
