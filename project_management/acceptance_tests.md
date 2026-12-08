@@ -22,8 +22,8 @@ Jira bug key; bug tickets reference the test ID (e.g. `AT-CFG-03`).
 | AT-CFG-04 | Wrong types, negative lives, huge or tiny maze size | Clamped to safe values, warning logged, game continues | Ainur | | |
 | AT-CFG-05 | Change lives, points, level time, seed | The game reflects the new values | Ainur | | |
 | **V.4 — Maze generator integration** | | | | | |
-| AT-MAZE-01 | Re-install the wheel (`make install`), play | The game still works. The adapter calls `MazeGenerator(..., perfect=False)` | Tanya | | |
-| AT-MAZE-02 | Force a generator failure (invalid size or generator error) | Clear message, back to the menu, no traceback | Tanya | | |
+| AT-MAZE-01 | Re-install the wheel (`make install`), play | The game still works. The adapter calls `MazeGenerator(..., perfect=False)` | Tanya | Partial: after `make install`, `build_maze` returns a 19×15 maze; seed 42 repeats, seed `None` differs. Play is still to check. | 2026-12-08, PAC-3 |
+| AT-MAZE-02 | Force a generator failure (invalid size or generator error) | Clear message, back to the menu, no traceback | Tanya | Partial: sizes 0×0, 1×5, 5×1, -3×5 raise `MazeError` with a clear message. Back to the menu is checked in PAC-14. | 2026-12-08, PAC-3 |
 | **V.5 — Highscores** | | | | | |
 | AT-HS-01 | No highscore file → play → enter name → quit → restart | The score appears in the menu's highscore view | Ainur | | |
 | AT-HS-02 | Corrupt JSON, wrong structure, read-only folder | No crash. Board reset or kept, clear message | Ainur | | |

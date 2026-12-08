@@ -43,6 +43,7 @@ Record completed work from Jira and merged PRs.
 | Feature / module | Author | Reviewer | Tickets / PRs |
 |---|---|---|---|
 | Shared contract and game tick rules | Tanya | Ainur | [PAC-1](https://frommonday.atlassian.net/browse/PAC-1), [PR #2](https://github.com/tvinograd/pac-man/pull/2) |
+| CLI entry point | Ainur | Tanya | [PAC-2](https://frommonday.atlassian.net/browse/PAC-2), [PR #3](https://github.com/tvinograd/pac-man/pull/3) |
 
 ## Risks
 
