@@ -45,18 +45,25 @@ Mazes come from the assigned package `mazegenerator` 2.1.0, installed unmodified
 `MazeGenerator(size=(width, height), perfect=False, seed=...)` and read `.maze`, a `grid[y][x]` of
 wall bit masks (N=1, E=2, S=4, W=8). Level 1 uses a fixed seed; later levels use a new random seed.
 
+The adapter is `build_maze(level)` in `pacman/maze.py`. It takes a `LevelConfig` (width, height,
+seed) and returns a read-only `MazeView` from `pacman/contracts.py`. A seed of `None` is passed
+to the package as `0`, which means a random maze. If the package raises an exception, or returns a
+grid that is not `height` rows of `width` cells, the adapter raises `MazeError` with a clear
+message. The application then shows the message and goes back to the menu.
+
 What we found in the package's source, and how we handle it:
 - The constructor takes `size=(width, height)`. The `width=`/`height=` example in the package's own
   README does not match the code.
 - `seed=0` means fully random.
 - Cells equal to `15` are the closed "42" logo block in the centre, so the exact middle is usually
-  a wall. The player spawns on the nearest reachable cell, and no pacgums are placed on closed
-  cells. The block is skipped for mazes smaller than 14×10.
-- Errors are printed, not raised. Our adapter wraps the call and validates the grid itself.
+  a wall. The block is skipped for mazes smaller than 14×10, and the package prints a warning.
+  **TODO** (PAC-5): the player spawns on the nearest reachable cell, and no pacgums are placed on
+  closed cells.
+- Errors are printed, not raised, and some sizes break it: a width or height of 0 or less raises
+  `IndexError`, and a width or height of 1 returns a grid of the wrong size. The adapter turns both
+  into `MazeError`.
 - Generating a maze re-seeds Python's global `random`, so the game uses its own `random.Random`.
 - With `perfect=False`, version 2.1.0 removes dead ends, which suits a chase game.
-
-**TODO** (PAC-3): final adapter design, error handling and spawn placement.
 
 ## Implementation
 **TODO**: game loop, movement and collision, ghost AI, timers, cheat mode, time-out rule.
