@@ -68,6 +68,20 @@ What we found in the package's source, and how we handle it:
 ## Implementation
 **TODO**: game loop, movement and collision, ghost AI, timers, cheat mode, time-out rule.
 
+### Graphics backend
+
+We chose Pygame (`pygame`) for window management, keyboard input, and pixel drawing.
+Its basic display and input calls cover the operations exercised by the graphics probe.
+These are the corresponding operations in the [MiniLibX Linux API](https://github.com/42Paris/minilibx-linux/blob/master/mlx.h).
+
+| Pygame call | MiniLibX equivalent |
+| --- | --- |
+| `pygame.display.set_mode()` | `mlx_init()` and `mlx_new_window()` open the window. `mlx_new_image()` creates the drawing buffer. |
+| `Surface.set_at()` | `mlx_get_data_addr()` gives access to the drawing buffer so we can write the colour of one pixel. The probe draws both the square and the letters this way. |
+| `pygame.display.flip()` | `mlx_put_image_to_window()` displays the finished drawing buffer. |
+| `pygame.event.wait()` | `mlx_loop()` waits for events. `mlx_hook()` registers handlers for key presses and the window close request. |
+| `pygame.display.quit()` | `mlx_destroy_image()`, `mlx_destroy_window()`, and `mlx_destroy_display()` release the drawing buffer, window, and display connection. |
+
 ## General Software Architecture
 **TODO**: module and class diagram (application layer, game core, maze adapter, renderer, storage)
 and how they communicate through `pacman/contracts.py`.
@@ -88,3 +102,6 @@ and three documents in [project_management/](project_management/):
 **TODO**, kept up to date during the project: task / file or section / what AI contributed / how
 it was checked / who reviewed it. So far: AI helped draft the project plan and document templates; both members
 reviewed and adjusted them.
+
+AI drafted the graphics probe and helped compare the Pygame calls with MiniLibX.
+Ainur ran the Python probe and the packaged executable on WSL2.
