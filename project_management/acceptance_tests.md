@@ -68,6 +68,16 @@ Jira bug key; bug tickets reference the test ID (e.g. `AT-CFG-03`).
 | **IX — README** | | | | | |
 | AT-RDM-01 | Read `README.md` | Italic first line, Description, Instructions, Resources (with AI use), plus Configuration, Highscore, Maze Generation, Implementation, General Software Architecture, Project Management | both | | |
 
+## PAC-13 — Graphics probe
+
+- **Python run:** On Ubuntu 24.04.3 LTS under WSL2 (x86_64), the window showed a
+  square and `OK`. Space changed the square colour. Escape and the close button
+  both exited with code `0`.
+- **Packaged run:** On the same WSL2 setup, the executable opened from a separate
+  temporary directory. The square and `OK` were visible. Escape exited with code
+  `0`.
+- **Lint:** `make lint` passed.
+
 ## Lessons from our peers
 - Pause in the middle of frightened mode for longer than its remaining time. After Resume the
   effect is still active.
