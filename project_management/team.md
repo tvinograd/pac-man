@@ -32,6 +32,7 @@ rehearsal. README: each of us writes the sections for our own parts.
 | D5 | 2026-12-06 | Order of rules in one tick | Super-pacgum before collisions; last life lost beats last pellet eaten | Same input always gives the same result; testable | both |
 | D6 | 2026-12-06 | Pause | UI stops calling `step()` | All timers stop with no pause code in the core | both |
 | D7 | 2026-12-06 | Level time-out | Game Over, score kept (not restarting the level) | Simple, clear end, and the score is never lost | Tanya |
+| D8 | 2026-12-10 | Which graphics library to use | Use Pygame (PAC-13) | The probe verified window creation, drawing, and keyboard input on WSL2. The [README](../README.md#graphics-backend) lists the MiniLibX equivalents. | Ainur |
 
 ## Blockers and conflicts
 | Date | What happened | Impact | How it was solved, by whom | Ticket | Resolved |
