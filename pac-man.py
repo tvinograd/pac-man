@@ -3,7 +3,7 @@ from pathlib import Path
 
 
 def main(args: list[str]) -> int:
-    """Check the config path passed on the command line."""
+    """Check the config path and open the test window."""
     if len(args) != 1:
         print("Usage: python3 pac-man.py config.json", file=sys.stderr)
         return 2
@@ -18,8 +18,10 @@ def main(args: list[str]) -> int:
         print("Error: provide an existing .json file.", file=sys.stderr)
         return 2
 
+    from pacman.renderer import run_fixture_window
+
     print(f"Config file: {config_path}")
-    return 0
+    return run_fixture_window()
 
 
 if __name__ == "__main__":

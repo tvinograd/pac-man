@@ -1,13 +1,17 @@
 """Draw the PAC-4 test snapshot in a Pygame window."""
 
+import sys
+from dataclasses import replace
 from math import ceil
 
 import pygame
 
 from pacman.contracts import (
     FIXTURE, FIXTURE_START, WALL_E, WALL_N, WALL_S, WALL_W,
-    Cell, GhostMode, GhostView, MazeView, Position, Snapshot,
+    Cell, Commands, Direction, GhostMode, GhostView, MazeView, Position,
+    Snapshot,
 )
+from pacman.entities import is_open
 
 CELL_SIZE = 64
 WALL_COLOR = (90, 150, 255)
@@ -17,6 +21,17 @@ GHOST_COLORS = {
     GhostMode.CHASE: (255, 105, 120),
     GhostMode.FRIGHTENED: (110, 220, 255),
     GhostMode.EATEN: (145, 145, 145),
+}
+
+KEY_DIRECTIONS = {
+    pygame.K_UP: Direction.UP,
+    pygame.K_w: Direction.UP,
+    pygame.K_DOWN: Direction.DOWN,
+    pygame.K_s: Direction.DOWN,
+    pygame.K_LEFT: Direction.LEFT,
+    pygame.K_a: Direction.LEFT,
+    pygame.K_RIGHT: Direction.RIGHT,
+    pygame.K_d: Direction.RIGHT,
 }
 
 HUD_COLOR = (235, 235, 235)
@@ -78,11 +93,12 @@ class Renderer:
 
     def draw_snapshot(self, snapshot: Snapshot) -> None:
         """Draw the maze, then the items, characters, and HUD."""
+        self.surface.fill((0, 0, 0))
         self.draw_maze(snapshot.maze)
         self._draw_pacgums(snapshot.pacgums, radius=3)
         self._draw_pacgums(snapshot.super_pacgums, radius=7)
-        self._draw_player(snapshot.player)
         self._draw_ghosts(snapshot.ghosts)
+        self._draw_player(snapshot.player)
         self._draw_hud(snapshot)
 
     def draw_maze(self, maze: MazeView) -> None:
@@ -169,13 +185,30 @@ class Renderer:
             x += 4 * HUD_SCALE
 
 
-def run_fixture_window(snapshot: Snapshot = TEST_SNAPSHOT) -> None:
-    """Open a window, draw a snapshot, and wait for the user to close it."""
+def commands_for_key(key: int) -> Commands:
+    """Convert one Pygame key code into a movement command."""
+    return Commands(direction=KEY_DIRECTIONS.get(key))
+
+
+def _move_demo_player(snapshot: Snapshot, direction: Direction) -> Snapshot:
+    """Move one cell in the demo when the requested passage is open."""
+    x, y = snapshot.player
+    cell = (round(x), round(y))
+    if not is_open(snapshot.maze, cell, direction):
+        return snapshot
+
+    dx, dy = direction.value
+    return replace(snapshot, player=(cell[0] + dx, cell[1] + dy),
+                   player_direction=direction)
+
+
+def run_fixture_window(snapshot: Snapshot = TEST_SNAPSHOT) -> int:
+    """Run the test window and return the process exit status."""
     # Leave room for the line at the right and bottom edges.
     width = snapshot.maze.width * CELL_SIZE + 1
     height = snapshot.maze.height * CELL_SIZE + 1 + HUD_HEIGHT
-    surface = pygame.display.set_mode((width, height))
     try:
+        surface = pygame.display.set_mode((width, height))
         renderer = Renderer(surface, CELL_SIZE)
         renderer.draw_snapshot(snapshot)
         pygame.display.flip()
@@ -184,9 +217,20 @@ def run_fixture_window(snapshot: Snapshot = TEST_SNAPSHOT) -> None:
             event = pygame.event.wait()
             if event.type == pygame.QUIT:
                 break
+            if event.type == pygame.KEYDOWN:
+                commands = commands_for_key(event.key)
+                if commands.direction is not None:
+                    print(commands)
+                    snapshot = _move_demo_player(snapshot, commands.direction)
+                    renderer.draw_snapshot(snapshot)
+                    pygame.display.flip()
+    except pygame.error as error:
+        print(f"Graphics error: {error}", file=sys.stderr)
+        return 1
     finally:
         pygame.display.quit()
+    return 0
 
 
 if __name__ == "__main__":
-    run_fixture_window()
+    raise SystemExit(run_fixture_window())

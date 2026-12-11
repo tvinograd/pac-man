@@ -24,6 +24,9 @@ make debug        # run under pdb
 make clean        # remove caches and build output
 ```
 
+After `make install`, preview the test maze with `.venv/bin/python -m pacman.renderer`
+from the repository root. This preview runs without a config file.
+
 Controls: arrow keys or WASD to move, **TODO** pause key, **TODO** cheat keys.
 
 Packaged build: **TODO** gaming platform link and access instructions.
@@ -89,6 +92,7 @@ These are the corresponding operations in the [MiniLibX Linux API](https://githu
 | --- | --- |
 | `pygame.display.set_mode()` | `mlx_init()` and `mlx_new_window()` open the window. `mlx_new_image()` creates the drawing buffer. |
 | `Surface.set_at()` | `mlx_get_data_addr()` gives access to the drawing buffer so we can write the colour of one pixel. The probe draws both the square and the letters this way. |
+| `Surface.fill()` | `mlx_get_data_addr()` gives access to the image buffer. Write the background colour to every pixel before drawing the next frame. |
 | `pygame.display.flip()` | `mlx_put_image_to_window()` displays the finished drawing buffer. |
 | `pygame.event.wait()` | `mlx_loop()` waits for events. `mlx_hook()` registers handlers for key presses and the window close request. |
 | `pygame.display.quit()` | `mlx_destroy_image()`, `mlx_destroy_window()`, and `mlx_destroy_display()` release the drawing buffer, window, and display connection. |
