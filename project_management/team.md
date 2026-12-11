@@ -45,6 +45,8 @@ Record completed work from Jira and merged PRs.
 |---|---|---|---|
 | Shared contract and game tick rules | Tanya | Ainur | [PAC-1](https://frommonday.atlassian.net/browse/PAC-1), [PR #2](https://github.com/tvinograd/pac-man/pull/2) |
 | CLI entry point | Ainur | Tanya | [PAC-2](https://frommonday.atlassian.net/browse/PAC-2), [PR #3](https://github.com/tvinograd/pac-man/pull/3) |
+| Maze adapter on the assigned package | Tanya | Ainur | [PAC-3](https://frommonday.atlassian.net/browse/PAC-3), [PR #4](https://github.com/tvinograd/pac-man/pull/4) |
+| Graphics backend choice and probe | Ainur | Tanya | [PAC-13](https://frommonday.atlassian.net/browse/PAC-13), [PR #5](https://github.com/tvinograd/pac-man/pull/5) |
 
 ## Risks
 
