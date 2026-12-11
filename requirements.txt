@@ -1,5 +1,5 @@
 # Runtime (graphics library)
-pygame
+pygame>=2.6.1
 
 # Development (lint)
 flake8>=7.0

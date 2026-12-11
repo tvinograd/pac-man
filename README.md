@@ -57,8 +57,8 @@ What we found in the package's source, and how we handle it:
 - `seed=0` means fully random.
 - Cells equal to `15` are the closed "42" logo block in the centre, so the exact middle is usually
   a wall. The block is skipped for mazes smaller than 14×10, and the package prints a warning.
-  **TODO** (PAC-5): the player spawns on the nearest reachable cell, and no pacgums are placed on
-  closed cells.
+  The player spawns on the open cell nearest the middle, and pacgums go only on cells the player
+  can reach from there (BFS), so none are placed inside the block.
 - Errors are printed, not raised, and some sizes break it: a width or height of 0 or less raises
   `IndexError`, and a width or height of 1 returns a grid of the wrong size. The adapter turns both
   into `MazeError`.
@@ -66,7 +66,18 @@ What we found in the package's source, and how we handle it:
 - With `perfect=False`, version 2.1.0 removes dead ends, which suits a chase game.
 
 ## Implementation
-**TODO**: game loop, movement and collision, ghost AI, timers, cheat mode, time-out rule.
+**TODO**: ghost AI, collisions, lives, timers, levels, cheat mode, time-out rule.
+
+`GameSession` (`pacman/session.py`) is the only class that changes the game state. Each call to
+`step(dt_s, commands)` stores the requested direction, moves the player and returns a `Snapshot`
+and the events of the tick. Pacgums go on every reachable cell except the spawn cell, and
+super-pacgums on the four corners. Each one adds its points from the config.
+
+Movement (`pacman/entities.py`): `MovingEntity` holds the wall rule that `Player` and, later,
+`Ghost` share. An entity moves at a fixed speed in cell units (the player: 4 cells per second)
+and may change direction only at a cell centre. A move never goes past the next cell centre in
+one sub-step, so every wall is checked and nothing passes through one, even after a long frame.
+The player turns into the requested direction as soon as it is open, and stops in front of a wall.
 
 ### Graphics backend
 

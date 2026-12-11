@@ -32,16 +32,16 @@ Jira bug key; bug tickets reference the test ID (e.g. `AT-CFG-03`).
 | **VI.1 — Level structure** | | | | | |
 | AT-LVL-01 | Start two new games | Level 1 maze identical (fixed seed) | Tanya | | |
 | AT-LVL-02 | Reach level 2 in two new games | Mazes differ | Tanya | | |
-| AT-LVL-03 | Inspect level 1 | Walls and corridors, pacgums in most corridors, 4 super-pacgums and 4 ghosts in the corners, player in the middle | Tanya | | |
+| AT-LVL-03 | Inspect level 1 | Walls and corridors, pacgums in most corridors, 4 super-pacgums and 4 ghosts in the corners, player in the middle | Tanya | Partial, without a window: the player starts on the open cell nearest the middle, pacgums are on every reachable cell, super-pacgums in the 4 corners. Ghosts come in PAC-7. | 2026-12-11, PAC-5 |
 | **VI.2 — Player** | | | | | |
-| AT-PLR-01 | Arrow keys (and WASD if supported), push into walls | Moves in 4 directions, never crosses a wall | Tanya | | |
+| AT-PLR-01 | Arrow keys (and WASD if supported), push into walls | Moves in 4 directions, never crosses a wall | Tanya | Partial, without a window: on the test map and in 3000 random steps on 20 generated mazes, the player stays in corridors and stops at walls. Keys are checked in PAC-14. | 2026-12-11, PAC-5 |
 | AT-PLR-02 | Get caught by a ghost | One life lost, respawn in the middle. 3 lives at start. Game over at 0 | Tanya | | |
 | AT-PLR-03 | Eat every pacgum | Level won, next level starts | Tanya | | |
 | **VI.3 — Ghosts** | | | | | |
 | AT-GHO-01 | Watch the ghosts | They move through corridors on their own and chase the player | Tanya | | |
 | AT-GHO-02 | Eat a super-pacgum, catch a ghost | Ghosts flee while edible. An eaten ghost respawns in its corner after a delay | Tanya | | |
 | **VI.4 / VI.6 — Pacgums and scoring** | | | | | |
-| AT-SCO-01 | Eat a pacgum, a super-pacgum, a ghost | Score shown in the HUD increases by X / Y / Z from the config | Tanya | | |
+| AT-SCO-01 | Eat a pacgum, a super-pacgum, a ghost | Score shown in the HUD increases by X / Y / Z from the config | Tanya | Partial, without a window: pacgum and super-pacgum add their config points. Ghosts come in PAC-7, the HUD in PAC-4. | 2026-12-11, PAC-5 |
 | AT-SCO-02 | Eat a super-pacgum and wait | Ghosts return to chasing after the configured time | Tanya | | |
 | AT-SCO-03 | Lose a life, lose a level | Score unchanged (never decreases) | Tanya | | |
 | **VI.5 — Cheat mode** | | | | | |
