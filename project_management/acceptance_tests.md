@@ -34,7 +34,7 @@ Jira bug key; bug tickets reference the test ID (e.g. `AT-CFG-03`).
 | AT-LVL-02 | Reach level 2 in two new games | Mazes differ | Tanya | | |
 | AT-LVL-03 | Inspect level 1 | Walls and corridors, pacgums in most corridors, 4 super-pacgums and 4 ghosts in the corners, player in the middle | Tanya | Partial, without a window: the player starts on the open cell nearest the middle, pacgums are on every reachable cell, super-pacgums in the 4 corners. Ghosts come in PAC-7. | 2026-12-11, PAC-5 |
 | **VI.2 — Player** | | | | | |
-| AT-PLR-01 | Arrow keys (and WASD if supported), push into walls | Moves in 4 directions, never crosses a wall | Tanya | Partial, without a window: on the test map and in 3000 random steps on 20 generated mazes, the player stays in corridors and stops at walls. Keys are checked in PAC-14. | 2026-12-11, PAC-5 |
+| AT-PLR-01 | Arrow keys (and WASD if supported), push into walls | Moves in 4 directions, never crosses a wall | Tanya | In PAC-5, the player stayed in corridors and stopped at walls on the test map and in 3000 random steps on 20 generated mazes. In the PAC-4 demo, arrow keys and WASD produced movement commands, and the player stopped at walls. Keyboard input in the live game will be checked in PAC-14. | 2026-12-11, PAC-5 and PAC-4 |
 | AT-PLR-02 | Get caught by a ghost | One life lost, respawn in the middle. 3 lives at start. Game over at 0 | Tanya | | |
 | AT-PLR-03 | Eat every pacgum | Level won, next level starts | Tanya | | |
 | **VI.3 — Ghosts** | | | | | |
@@ -54,7 +54,7 @@ Jira bug key; bug tickets reference the test ID (e.g. `AT-CFG-03`).
 | AT-PRG-04 | Pause and resume during play | Game and timers stop, then continue | Tanya | | |
 | **VI.8 — User interface** | | | | | |
 | AT-UI-01 | Open the game | Start Game, View Highscores, Instructions (controls and rules), Exit all work | Ainur | | |
-| AT-UI-02 | Play | Score, lives, level and remaining time always visible | Ainur | | |
+| AT-UI-02 | Play | Score, lives, level and remaining time always visible | Ainur | Partial. The test snapshot showed the score, lives, level, and remaining time. | 2026-12-11, PAC-4 |
 | AT-UI-03 | Pause | Resume and Return to main menu both work | Ainur | | |
 | AT-UI-04 | Lose, then win | Game Over: final score + name entry. Victory: final score, congratulations + name entry | Ainur | | |
 | **IV — Architecture** | | | | | |
