@@ -33,6 +33,7 @@ rehearsal. README: each of us writes the sections for our own parts.
 | D6 | 2026-12-06 | Pause | UI stops calling `step()` | All timers stop with no pause code in the core | both |
 | D7 | 2026-12-06 | Level time-out | Game Over, score kept (not restarting the level) | Simple, clear end, and the score is never lost | Tanya |
 | D8 | 2026-12-10 | Which graphics library to use | Use Pygame (PAC-13) | The probe verified window creation, drawing, and keyboard input on WSL2. The [README](../README.md#graphics-backend) lists the MiniLibX equivalents. | Ainur |
+| D9 | 2026-12-14 | Ghost movement (PAC-7) | BFS step counts from the player's cell: chase takes the fewest steps, flee the most, ties in a fixed direction order. An eaten ghost waits in its corner. Losing a life to a ghost comes with lives in PAC-8 | Follows the corridors, cheap on our maze sizes, same input gives the same moves | Tanya |
 
 ## Blockers and conflicts
 | Date | What happened | Impact | How it was solved, by whom | Ticket | Resolved |
@@ -47,6 +48,8 @@ Record completed work from Jira and merged PRs.
 | CLI entry point | Ainur | Tanya | [PAC-2](https://frommonday.atlassian.net/browse/PAC-2), [PR #3](https://github.com/tvinograd/pac-man/pull/3) |
 | Maze adapter on the assigned package | Tanya | Ainur | [PAC-3](https://frommonday.atlassian.net/browse/PAC-3), [PR #4](https://github.com/tvinograd/pac-man/pull/4) |
 | Graphics backend choice and probe | Ainur | Tanya | [PAC-13](https://frommonday.atlassian.net/browse/PAC-13), [PR #5](https://github.com/tvinograd/pac-man/pull/5) |
+| First playable level | Tanya | Ainur | [PAC-5](https://frommonday.atlassian.net/browse/PAC-5), [PR #6](https://github.com/tvinograd/pac-man/pull/6) |
+| Test maze rendering and input | Ainur | Tanya | [PAC-4](https://frommonday.atlassian.net/browse/PAC-4), [PR #7](https://github.com/tvinograd/pac-man/pull/7) |
 
 ## Risks
 

@@ -69,18 +69,33 @@ What we found in the package's source, and how we handle it:
 - With `perfect=False`, version 2.1.0 removes dead ends, which suits a chase game.
 
 ## Implementation
-**TODO**: ghost AI, collisions, lives, timers, levels, cheat mode, time-out rule.
+**TODO**: losing a life to a ghost, lives, level timer, levels, cheat mode, time-out rule.
 
 `GameSession` (`pacman/session.py`) is the only class that changes the game state. Each call to
-`step(dt_s, commands)` stores the requested direction, moves the player and returns a `Snapshot`
-and the events of the tick. Pacgums go on every reachable cell except the spawn cell, and
-super-pacgums on the four corners. Each one adds its points from the config.
+`step(dt_s, commands)` stores the requested direction, counts down the ghost timers, moves the
+player, then the ghosts, checks whether the player meets a ghost, and returns a `Snapshot` and the
+events of the tick. Pacgums go on every reachable cell except the spawn cell, and super-pacgums and
+the four ghosts on the four corners. Each pacgum, super-pacgum and eaten ghost adds its points from
+the config.
 
-Movement (`pacman/entities.py`): `MovingEntity` holds the wall rule that `Player` and, later,
-`Ghost` share. An entity moves at a fixed speed in cell units (the player: 4 cells per second)
+Movement (`pacman/entities.py`): `MovingEntity` holds the wall rule that `Player` and `Ghost`
+share. An entity moves at a fixed speed in cell units (the player: 4 cells per second)
 and may change direction only at a cell centre. A move never goes past the next cell centre in
 one sub-step, so every wall is checked and nothing passes through one, even after a long frame.
 The player turns into the requested direction as soon as it is open, and stops in front of a wall.
+
+Ghost movement: each tick, a BFS from the player's cell gives every reachable cell its number of steps
+to the player. At each cell centre a chasing ghost takes the open neighbour with the fewest steps,
+and a frightened ghost the one with the most. Ties go to the first direction in the order up, down,
+left, right, so the same input always gives the same moves. A ghost turns back only at a dead end.
+Counting steps along corridors, not straight-line distance, means a wall between a ghost and the
+player is never mistaken for a short way. Ghosts move at 3 cells per second, slower than the player.
+
+Ghost modes: CHASE → FRIGHTENED → CHASE, or FRIGHTENED → EATEN → CHASE. A super-pacgum makes every
+ghost that is not eaten frightened for `frightened_s` seconds. The player and a ghost meet when they
+are in the same cell or swapped cells during the tick. A frightened ghost that is met is eaten: it
+goes straight back to its corner and waits there for `ghost_respawn_s` seconds, without touching the
+player, then chases again.
 
 ### Graphics backend
 

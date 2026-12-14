@@ -3,7 +3,8 @@
 import math
 
 from pacman.contracts import (
-    WALL_E, WALL_N, WALL_S, WALL_W, Cell, Direction, MazeView, Position
+    WALL_E, WALL_N, WALL_S, WALL_W, Cell, Direction, GhostMode, MazeView,
+    Position
 )
 
 WALL_BIT = {
@@ -86,3 +87,42 @@ class Player(MovingEntity):
         if self.wanted and is_open(maze, cell, self.wanted):
             self.direction = self.wanted
         super().choose_direction(maze, cell)
+
+
+class Ghost(MovingEntity):
+    """A ghost steps along the BFS distances to the player.
+
+    The session fills in distances (steps from each cell to the player)
+    before every move. A ghost turns back only at a dead end.
+    """
+
+    def __init__(self, home: Cell, speed: float) -> None:
+        super().__init__(home, speed)
+        self.home = home
+        self.mode = GhostMode.CHASE
+        self.respawn_left = 0.0
+        self.distances: dict[Cell, int] = {}
+
+    def send_home(self, wait_s: float) -> None:
+        """Eaten: go back to the home corner and wait there wait_s seconds."""
+        self.x, self.y = float(self.home[0]), float(self.home[1])
+        self.direction = None
+        self.mode = GhostMode.EATEN
+        self.respawn_left = wait_s
+
+    def choose_direction(self, maze: MazeView, cell: Cell) -> None:
+        """Take the open neighbour nearest the player, or furthest if
+        frightened. Ties go to the first one in Direction order."""
+        options = [d for d in Direction if is_open(maze, cell, d)]
+        if self.direction and len(options) > 1:
+            dx, dy = self.direction.value
+            options.remove(Direction((-dx, -dy)))
+
+        def steps(direction: Direction) -> int:
+            dx, dy = direction.value
+            return self.distances[(cell[0] + dx, cell[1] + dy)]
+
+        if self.mode is GhostMode.FRIGHTENED:
+            self.direction = max(options, key=steps)
+        else:
+            self.direction = min(options, key=steps)
