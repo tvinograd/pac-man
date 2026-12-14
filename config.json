@@ -1,0 +1,26 @@
+# Times are in seconds. Maze dimensions are in cells.
+{
+  "lives": 3,
+  "scoring": {
+    "pacgum": 10,
+    "super_pacgum": 50,
+    "ghost": 200
+  },
+  "frightened_s": 7.0,
+  "ghost_respawn_s": 5.0,
+  "highscore_filename": "highscores.json",
+  "cheats_enabled": false,
+  "levels": [
+    # A fixed seed makes level 1 repeatable. Null means random generation.
+    {"width": 15, "height": 11, "seed": 42, "max_time_s": 90},
+    {"width": 15, "height": 11, "seed": null, "max_time_s": 90},
+    {"width": 15, "height": 11, "seed": null, "max_time_s": 90},
+    {"width": 17, "height": 13, "seed": null, "max_time_s": 90},
+    {"width": 17, "height": 13, "seed": null, "max_time_s": 90},
+    {"width": 17, "height": 13, "seed": null, "max_time_s": 90},
+    {"width": 19, "height": 15, "seed": null, "max_time_s": 90},
+    {"width": 19, "height": 15, "seed": null, "max_time_s": 90},
+    {"width": 19, "height": 15, "seed": null, "max_time_s": 90},
+    {"width": 19, "height": 15, "seed": null, "max_time_s": 90}
+  ]
+}
