@@ -12,15 +12,15 @@ Jira bug key; bug tickets reference the test ID (e.g. `AT-CFG-03`).
 | AT-GEN-03 | Watch every run in this table | Never a Python traceback | both | | |
 | AT-GEN-04 | Several start → finish → menu cycles, close the window from each screen | No crash, no growing memory use | both | | |
 | **V.1 — Usage** | | | | | |
-| AT-CLI-01 | Run with 0 args and with 2 args | Clear usage message, no traceback | Ainur | Local check: no arguments showed the usage message. Two arguments are still to check. | 2026-12-07, PAC-2 |
-| AT-CLI-02 | Missing file, a directory, a non-JSON file | Clear message, no traceback | Ainur | All three cases are still to check. | |
-| AT-CLI-03 | Read the Makefile, run `make run` | Runs `pac-man.py config.json` | Ainur | Local check: `make run CONFIG="$demo_config"` printed the path to the temporary JSON file. The default `config.json` launch is still to check. | 2026-12-07, PAC-2 |
+| AT-CLI-01 | Run with 0 args and with 2 args | Clear usage message, no traceback | Ainur | Both runs printed the usage message and exited with code 2. | PAC-6, `66336fc` |
+| AT-CLI-02 | Missing file, a directory, a non-JSON file | Clear message, no traceback | Ainur | All three runs asked for an existing `.json` file and exited with code 2. | PAC-6, `66336fc` |
+| AT-CLI-03 | Read the Makefile, run `make run` | Runs `pac-man.py config.json` | Ainur | `make run` loaded the bundled `config.json`, drew one frame off-screen, and exited with code 0 on a quit event. | PAC-6, `66336fc` |
 | **V.2–V.3 — Configuration** | | | | | |
-| AT-CFG-01 | Config with `#` comment lines | Comments ignored, game starts | Ainur | | |
-| AT-CFG-02 | Add an unknown key | Ignored | Ainur | | |
-| AT-CFG-03 | Remove required keys | Defaults used, warning logged | Ainur | | |
-| AT-CFG-04 | Wrong types, negative lives, huge or tiny maze size | Clamped to safe values, warning logged, game continues | Ainur | | |
-| AT-CFG-05 | Change lives, points, level time, seed | The game reflects the new values | Ainur | | |
+| AT-CFG-01 | Config with `#` comment lines | Comments ignored, game starts | Ainur | The bundled config loaded with both plain and indented comment lines. The test window drew a frame off-screen. | PAC-6, `66336fc` |
+| AT-CFG-02 | Add an unknown key | Ignored | Ainur | The loader ignored extra keys at the top level, in `scoring`, and in a level. It kept the valid values without warnings. | PAC-6, `66336fc` |
+| AT-CFG-03 | Remove required keys | Defaults used, warning logged | Ainur | An empty object produced warnings and loaded the same settings as the bundled config, including ten levels. | PAC-6, `66336fc` |
+| AT-CFG-04 | Wrong types, negative lives, huge or tiny maze size | Safe defaults used, warning logged, game continues | Ainur | With lives set to −1, a numeric cheat flag, and a 999 × 1 first level, the loader warned and used 3 lives, cheats off, and 15 × 11 cells. The test window drew a frame off-screen. | PAC-6, `66336fc` |
+| AT-CFG-05 | Change lives, points, level time, seed | The game reflects the new values | Ainur | Partial. The CLI passed 5 lives and 73 seconds to the test window. The loader kept the custom points and seed. Their effects during play still need a game session check. | PAC-6, `66336fc` |
 | **V.4 — Maze generator integration** | | | | | |
 | AT-MAZE-01 | Re-install the wheel (`make install`), play | The game still works. The adapter calls `MazeGenerator(..., perfect=False)` | Tanya | Partial: after `make install`, `build_maze` returns a 19×15 maze; seed 42 repeats, seed `None` differs. Play is still to check. | 2026-12-08, PAC-3 |
 | AT-MAZE-02 | Force a generator failure (invalid size or generator error) | Clear message, back to the menu, no traceback | Tanya | Partial: sizes 0×0, 1×5, 5×1, -3×5 raise `MazeError` with a clear message. Back to the menu is checked in PAC-14. | 2026-12-08, PAC-3 |

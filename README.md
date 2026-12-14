@@ -32,10 +32,37 @@ Controls: arrow keys or WASD to move, **TODO** pause key, **TODO** cheat keys.
 Packaged build: **TODO** gaming platform link and access instructions.
 
 ## Configuration
-The config file is JSON. Lines starting with `#` are comments and are ignored. Unknown keys are
-ignored; missing or invalid values are replaced by safe defaults with a warning.
 
-**TODO** (PAC-6): table of every key, its type, allowed range and default.
+Run `make run` to use the bundled `config.json`, or run
+`python3 pac-man.py path/to/config.json` to select another file. The file must contain a
+UTF-8 JSON object. Full lines whose first non-whitespace character is `#` are comments.
+The loader ignores unknown keys and prints warnings when it uses defaults for missing
+or invalid values. File read errors, malformed JSON, and a root value other than an
+object stop startup with an error message.
+
+| Key | Accepted value | Default |
+| --- | --- | --- |
+| `lives` | Integer of at least 1 | `3` |
+| `scoring` | Object with the three point values below | `10`, `50`, `200` |
+| `scoring.pacgum` | Non-negative integer | `10` |
+| `scoring.super_pacgum` | Non-negative integer | `50` |
+| `scoring.ghost` | Non-negative integer | `200` |
+| `frightened_s` | Positive finite number of seconds | `7.0` |
+| `ghost_respawn_s` | Positive finite number of seconds | `5.0` |
+| `highscore_filename` | Non-blank string without a null character | `highscores.json` |
+| `cheats_enabled` | JSON boolean | `false` |
+| `levels` | Array of level objects | 10 built-in levels (sizes below) |
+| `levels[].width` | Integer from 14 to 30 cells | `15`, `17`, or `19`, by level |
+| `levels[].height` | Integer from 10 to 30 cells | `11`, `13`, or `15`, by level |
+| `levels[].seed` | Positive integer for level 1, `null` for later levels | `42` for level 1, `null` for later levels |
+| `levels[].max_time_s` | Positive finite number of seconds | `90` |
+
+The loader adds default levels to bring short lists up to ten entries. Default maze
+sizes are 15 × 11 for levels 1–3, 17 × 13 for levels 4–6, and 19 × 15 from level 7
+onward. Level 1 uses seed 42 if its seed is missing or invalid. Later levels use a
+random seed.
+
+The current test window displays the configured lives and first-level time on the HUD.
 
 ## Highscore
 **TODO** (PAC-10): storage location and format, validation rules (name 1–10 alphanumeric/space
