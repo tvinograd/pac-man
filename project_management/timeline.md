@@ -16,4 +16,4 @@ Planned on 2026-12-02. At each weekly review: fill in the actual end date and ad
 | Week of | Done | Next | Forecast change |
 |---|---|---|---|
 | 2026-11-30 | Subject analysed, wheel inspected, work split, tools agreed, D1-D3. Repo set up (PR #1 merged), Jira live. PAC-1 drafted: contracts, tick rules, D4-D7 | PAC-2, graphics library choice, start PAC-3 | M0 late, ~12-09 |
-| 2026-12-07 | PAC-1, PAC-2, PAC-3, PAC-13 merged. PAC-5 in review | PAC-5 merge, PAC-4, first PAC-14 run | M0 closed 12-11. M1 late |
+| 2026-12-07 | PAC-1 ... PAC-5, PAC-13 merged | first PAC-14 run, PAC-7 | M0 closed 12-11. M1 late |

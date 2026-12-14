@@ -32,17 +32,17 @@ Jira bug key; bug tickets reference the test ID (e.g. `AT-CFG-03`).
 | **VI.1 — Level structure** | | | | | |
 | AT-LVL-01 | Start two new games | Level 1 maze identical (fixed seed) | Tanya | | |
 | AT-LVL-02 | Reach level 2 in two new games | Mazes differ | Tanya | | |
-| AT-LVL-03 | Inspect level 1 | Walls and corridors, pacgums in most corridors, 4 super-pacgums and 4 ghosts in the corners, player in the middle | Tanya | Partial, without a window: the player starts on the open cell nearest the middle, pacgums are on every reachable cell, super-pacgums in the 4 corners. Ghosts come in PAC-7. | 2026-12-11, PAC-5 |
+| AT-LVL-03 | Inspect level 1 | Walls and corridors, pacgums in most corridors, 4 super-pacgums and 4 ghosts in the corners, player in the middle | Tanya | Partial, without a window: the player starts on the open cell nearest the middle, pacgums are on every reachable cell, super-pacgums in the 4 corners. In PAC-7, one ghost starts in each of the 4 corners. | 2026-12-11, PAC-5; 2026-12-14, PAC-7 |
 | **VI.2 — Player** | | | | | |
 | AT-PLR-01 | Arrow keys (and WASD if supported), push into walls | Moves in 4 directions, never crosses a wall | Tanya | In PAC-5, the player stayed in corridors and stopped at walls on the test map and in 3000 random steps on 20 generated mazes. In the PAC-4 demo, arrow keys and WASD produced movement commands, and the player stopped at walls. Keyboard input in the live game will be checked in PAC-14. | 2026-12-11, PAC-5 and PAC-4 |
 | AT-PLR-02 | Get caught by a ghost | One life lost, respawn in the middle. 3 lives at start. Game over at 0 | Tanya | | |
 | AT-PLR-03 | Eat every pacgum | Level won, next level starts | Tanya | | |
 | **VI.3 — Ghosts** | | | | | |
-| AT-GHO-01 | Watch the ghosts | They move through corridors on their own and chase the player | Tanya | | |
-| AT-GHO-02 | Eat a super-pacgum, catch a ghost | Ghosts flee while edible. An eaten ghost respawns in its corner after a delay | Tanya | | |
+| AT-GHO-01 | Watch the ghosts | They move through corridors on their own and chase the player | Tanya | Partial, without a window: on the seed-42 maze, every ghost was closer to a standing player after 3 s. On test maps, ghosts took the shortest way and turned back only at a dead end. | 2026-12-14, PAC-7 |
+| AT-GHO-02 | Eat a super-pacgum, catch a ghost | Ghosts flee while edible. An eaten ghost respawns in its corner after a delay | Tanya | Partial, without a window: frightened ghosts moved further from the player. A met ghost (same or swapped cells) went to its corner, did not move or collide while eaten, and chased again after `ghost_respawn_s`. | 2026-12-14, PAC-7 |
 | **VI.4 / VI.6 — Pacgums and scoring** | | | | | |
-| AT-SCO-01 | Eat a pacgum, a super-pacgum, a ghost | Score shown in the HUD increases by X / Y / Z from the config | Tanya | Partial, without a window: pacgum and super-pacgum add their config points. Ghosts come in PAC-7, the HUD in PAC-4. | 2026-12-11, PAC-5 |
-| AT-SCO-02 | Eat a super-pacgum and wait | Ghosts return to chasing after the configured time | Tanya | | |
+| AT-SCO-01 | Eat a pacgum, a super-pacgum, a ghost | Score shown in the HUD increases by X / Y / Z from the config | Tanya | Partial, without a window: pacgum and super-pacgum add their config points. In PAC-7, an eaten ghost adds its config points. The HUD is checked in PAC-14. | 2026-12-11, PAC-5; 2026-12-14, PAC-7 |
+| AT-SCO-02 | Eat a super-pacgum and wait | Ghosts return to chasing after the configured time | Tanya | Partial, without a window: ghosts became frightened in the tick the super-pacgum was eaten and chased again after `frightened_s`. | 2026-12-14, PAC-7 |
 | AT-SCO-03 | Lose a life, lose a level | Score unchanged (never decreases) | Tanya | | |
 | **VI.5 — Cheat mode** | | | | | |
 | AT-CHT-01 | Use each cheat: invincible, skip level, freeze, +lives, speed | Each works and is listed in the instructions | Tanya + Ainur | | |
