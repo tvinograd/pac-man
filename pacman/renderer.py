@@ -1,19 +1,21 @@
-"""Draw the PAC-4 test snapshot in a Pygame window."""
+"""Draw game snapshots and handle keyboard input in Pygame."""
 
 import sys
 from dataclasses import replace
 from math import ceil
+from time import monotonic, sleep
 
 import pygame
 
 from pacman.contracts import (
     FIXTURE, FIXTURE_START, WALL_E, WALL_N, WALL_S, WALL_W,
-    Cell, Commands, Direction, GhostMode, GhostView, MazeView, Position,
-    Snapshot,
+    Cell, Commands, Direction, GameSessionProtocol, GhostMode, GhostView,
+    MazeView, Position, Snapshot,
 )
 from pacman.entities import is_open
 
 CELL_SIZE = 64
+FRAME_INTERVAL_S = 1 / 60
 WALL_COLOR = (90, 150, 255)
 PLAYER_COLOR = (255, 220, 60)
 PACGUM_COLOR = (255, 220, 180)
@@ -202,16 +204,22 @@ def _move_demo_player(snapshot: Snapshot, direction: Direction) -> Snapshot:
                    player_direction=direction)
 
 
-def run_fixture_window(snapshot: Snapshot = TEST_SNAPSHOT) -> int:
-    """Run the test window and return the process exit status."""
+def _open_window(snapshot: Snapshot) -> Renderer:
+    """Open a window sized for the maze and show its first frame."""
     # Leave room for the line at the right and bottom edges.
     width = snapshot.maze.width * CELL_SIZE + 1
     height = snapshot.maze.height * CELL_SIZE + 1 + HUD_HEIGHT
+    surface = pygame.display.set_mode((width, height))
+    renderer = Renderer(surface, CELL_SIZE)
+    renderer.draw_snapshot(snapshot)
+    pygame.display.flip()
+    return renderer
+
+
+def run_fixture_window(snapshot: Snapshot = TEST_SNAPSHOT) -> int:
+    """Run the test window and return the process exit status."""
     try:
-        surface = pygame.display.set_mode((width, height))
-        renderer = Renderer(surface, CELL_SIZE)
-        renderer.draw_snapshot(snapshot)
-        pygame.display.flip()
+        renderer = _open_window(snapshot)
 
         while True:
             event = pygame.event.wait()
@@ -230,6 +238,42 @@ def run_fixture_window(snapshot: Snapshot = TEST_SNAPSHOT) -> int:
     finally:
         pygame.display.quit()
     return 0
+
+
+def run_game_window(
+    session: GameSessionProtocol,
+    initial_snapshot: Snapshot,
+) -> int:
+    """Run the session from its first snapshot and return the exit status."""
+    try:
+        renderer = _open_window(initial_snapshot)
+        last_tick = monotonic()
+
+        while True:
+            now = monotonic()
+            wait_s = FRAME_INTERVAL_S - (now - last_tick)
+            if wait_s > 0:
+                sleep(wait_s)
+                now = monotonic()
+
+            commands = Commands()
+            for event in pygame.event.get():
+                if event.type == pygame.QUIT:
+                    return 0
+                if event.type == pygame.KEYDOWN:
+                    key_commands = commands_for_key(event.key)
+                    if key_commands.direction is not None:
+                        commands = key_commands
+
+            result = session.step(now - last_tick, commands)
+            last_tick = now
+            renderer.draw_snapshot(result.snapshot)
+            pygame.display.flip()
+    except pygame.error as error:
+        print(f"Graphics error: {error}", file=sys.stderr)
+        return 1
+    finally:
+        pygame.display.quit()
 
 
 if __name__ == "__main__":
