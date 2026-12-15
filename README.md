@@ -24,6 +24,8 @@ make debug        # run under pdb
 make clean        # remove caches and build output
 ```
 
+`make run` starts a real game session and opens the generated first level.
+
 After `make install`, preview the test maze with `.venv/bin/python -m pacman.renderer`
 from the repository root. This preview runs without a config file.
 
@@ -62,7 +64,7 @@ sizes are 15 × 11 for levels 1–3, 17 × 13 for levels 4–6, and 19 × 15 fro
 onward. Level 1 uses seed 42 if its seed is missing or invalid. Later levels use a
 random seed.
 
-The current test window displays the configured lives and first-level time on the HUD.
+The HUD shows the score, remaining lives, current level, and the configured time limit for the first level.
 
 ## Highscore
 **TODO** (PAC-10): storage location and format, validation rules (name 1–10 alphanumeric/space
@@ -127,7 +129,7 @@ player, then chases again.
 ### Graphics backend
 
 We chose Pygame (`pygame`) for window management, keyboard input, and pixel drawing.
-Its basic display and input calls cover the operations exercised by the graphics probe.
+The table covers the display and input calls used by the game and the standalone preview.
 These are the corresponding operations in the [MiniLibX Linux API](https://github.com/42Paris/minilibx-linux/blob/master/mlx.h).
 
 | Pygame call | MiniLibX equivalent |
@@ -137,6 +139,7 @@ These are the corresponding operations in the [MiniLibX Linux API](https://githu
 | `Surface.fill()` | `mlx_get_data_addr()` gives access to the image buffer. Write the background colour to every pixel before drawing the next frame. |
 | `pygame.display.flip()` | `mlx_put_image_to_window()` displays the finished drawing buffer. |
 | `pygame.event.wait()` | `mlx_loop()` waits for events. `mlx_hook()` registers handlers for key presses and the window close request. |
+| `pygame.event.get()` | `mlx_loop()` dispatches events to handlers registered with `mlx_hook()`. `mlx_loop_hook()` runs the game update even when there is no input. |
 | `pygame.display.quit()` | `mlx_destroy_image()`, `mlx_destroy_window()`, and `mlx_destroy_display()` release the drawing buffer, window, and display connection. |
 
 ## General Software Architecture

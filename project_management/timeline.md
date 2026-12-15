@@ -6,9 +6,9 @@ Planned on 2026-12-02. At each weekly review: fill in the actual end date and ad
 | Milestone | Tickets | Planned | Actual end | Demo result | Gap / reason |
 |---|---|---|---|---|---|
 | M0 Set-up & contracts | PAC-1, PAC-2, PAC-13 | 2026-12-03 → 12-05 | 2026-12-11 | `make install`, graphics library chosen, contracts agreed | PAC-2 and the graphics check took a little longer |
-| M1 Joint slice | PAC-3 … PAC-5, PAC-14 (first integration) | 12-06 → 12-12 | | Real generated maze on screen, player moves without crossing walls and scores | |
-| M2 Rules | PAC-6 … PAC-8 | 12-13 → 12-19 | | Ghosts, lives, timer, levels, pause, config finished | |
-| M3 Full loop | PAC-9, PAC-10, PAC-11 (trial), PAC-15 | 12-20 → 12-28 | | Menu → game → name → menu, highscores persist, first test package | |
+| M1 Joint slice | PAC-3 … PAC-5, PAC-14 | 12-06 → 12-12 | 2026-12-15 | The CLI opened the generated first level. Movement and scoring were verified with SDL's dummy video driver. | Desktop window fit is pending. |
+| M2 Rules | PAC-6 … PAC-8 | 12-13 → 12-19 | | Ghosts, lives, level timer, progression, cheat rules, and config | |
+| M3 Full loop | PAC-9, PAC-10, PAC-11 (trial), PAC-15 | 12-20 → 12-28 | | Start a real game from the menu, pause and resume, verify level transitions and cheat controls, enter a name, return to the menu, and verify score persistence and the trial package. | |
 | M4 Release | PAC-11 (release) | 12-29 → 2027-01-04 | | Build on the gaming platform, README complete, full acceptance pass | |
 | M5 Defense rehearsal | PAC-12 | 01-05 → 01-08 | | Two clean-clone rehearsals, each explains the other's code | |
 
