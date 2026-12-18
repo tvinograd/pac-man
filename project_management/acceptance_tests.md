@@ -4,6 +4,9 @@ Tests against the subject (v1.5), grouped by chapter. Run them from a fresh clon
 into an empty folder. Fill in the result (+/-) and the date or commit. If a test fails, add the
 Jira bug key; bug tickets reference the test ID (e.g. `AT-CFG-03`).
 
+PAC-9 covers the UI checks for AT-UI-01, AT-UI-03, AT-PRG-02, AT-PRG-04, and AT-CHT-01.
+Record results after the integrated run.
+
 | ID | Scenario | Expected | Owner | Result | Date / bug |
 |---|---|---|---|---|---|
 | **III — General rules and Makefile** | | | | | |
@@ -20,28 +23,28 @@ Jira bug key; bug tickets reference the test ID (e.g. `AT-CFG-03`).
 | AT-CFG-02 | Add an unknown key | Ignored | Ainur | The loader ignored extra keys at the top level, in `scoring`, and in a level. It kept the valid values without warnings. | PAC-6, `66336fc` |
 | AT-CFG-03 | Remove required keys | Defaults used, warning logged | Ainur | An empty object produced warnings and loaded the same settings as the bundled config, including ten levels. | PAC-6, `66336fc` |
 | AT-CFG-04 | Wrong types, negative lives, huge or tiny maze size | Safe defaults used, warning logged, game continues | Ainur | With lives set to −1, a numeric cheat flag, and a 999 × 1 first level, the loader warned and used 3 lives, cheats off, and 15 × 11 cells. The test window drew a frame off-screen. | PAC-6, `66336fc` |
-| AT-CFG-05 | Change lives, points, level time, seed | The game reflects the new values | Ainur | Partial. The CLI passed 5 lives and 73 seconds to the test window. The loader kept the custom points and seed. Their effects during play still need a game session check. | PAC-6, `66336fc` |
+| AT-CFG-05 | Change lives, points, level time, seed | The game reflects the new values | Ainur | A custom config started a 30×30 first level with 5 lives and 73 seconds. Eating one pacgum awarded the configured 37 points. The CLI test also checked that the custom seed reached the session. | PAC-6, `66336fc`; 2026-12-15, PAC-14, `a9ba710` |
 | **V.4 — Maze generator integration** | | | | | |
-| AT-MAZE-01 | Re-install the wheel (`make install`), play | The game still works. The adapter calls `MazeGenerator(..., perfect=False)` | Tanya | Partial: after `make install`, `build_maze` returns a 19×15 maze; seed 42 repeats, seed `None` differs. Play is still to check. | 2026-12-08, PAC-3 |
-| AT-MAZE-02 | Force a generator failure (invalid size or generator error) | Clear message, back to the menu, no traceback | Tanya | Partial: sizes 0×0, 1×5, 5×1, -3×5 raise `MazeError` with a clear message. Back to the menu is checked in PAC-14. | 2026-12-08, PAC-3 |
+| AT-MAZE-01 | Re-install the wheel (`make install`), play | The game still works. The adapter calls `MazeGenerator(..., perfect=False)` | Tanya | In PAC-3, after `make install`, `build_maze` returned a 19×15 maze. Seed 42 repeated and seed `None` produced different mazes. In PAC-14, the CLI opened a generated maze using the existing installation. | 2026-12-08, PAC-3; 2026-12-15, PAC-14, `a9ba710` |
+| AT-MAZE-02 | Force a generator failure (invalid size or generator error) | Clear message, back to the menu, no traceback | Tanya | Partial. In PAC-3, invalid sizes raised `MazeError` with a clear message. In PAC-14, a simulated generator failure at CLI startup printed a clear error and exited with status 1 without a traceback. Return to the main menu is pending under PAC-9. | 2026-12-08, PAC-3; 2026-12-15, PAC-14, `a9ba710` |
 | **V.5 — Highscores** | | | | | |
 | AT-HS-01 | No highscore file → play → enter name → quit → restart | The score appears in the menu's highscore view | Ainur | | |
 | AT-HS-02 | Corrupt JSON, wrong structure, read-only folder | No crash. Board reset or kept, clear message | Ainur | | |
 | AT-HS-03 | Name with 11+ characters, symbols, empty name | Rejected or trimmed to ≤10 alphanumeric/space characters | Ainur | | |
 | AT-HS-04 | Save 11+ scores | Exactly 10 kept, sorted by score | Ainur | | |
 | **VI.1 — Level structure** | | | | | |
-| AT-LVL-01 | Start two new games | Level 1 maze identical (fixed seed) | Tanya | | |
+| AT-LVL-01 | Start two new games | Level 1 maze identical (fixed seed) | Tanya | Two CLI starts with the bundled config produced identical first-level wall grids. | 2026-12-15, PAC-14, `a9ba710` |
 | AT-LVL-02 | Reach level 2 in two new games | Mazes differ | Tanya | | |
 | AT-LVL-03 | Inspect level 1 | Walls and corridors, pacgums in most corridors, 4 super-pacgums and 4 ghosts in the corners, player in the middle | Tanya | Partial, without a window: the player starts on the open cell nearest the middle, pacgums are on every reachable cell, super-pacgums in the 4 corners. In PAC-7, one ghost starts in each of the 4 corners. | 2026-12-11, PAC-5; 2026-12-14, PAC-7 |
 | **VI.2 — Player** | | | | | |
-| AT-PLR-01 | Arrow keys (and WASD if supported), push into walls | Moves in 4 directions, never crosses a wall | Tanya | In PAC-5, the player stayed in corridors and stopped at walls on the test map and in 3000 random steps on 20 generated mazes. In the PAC-4 demo, arrow keys and WASD produced movement commands, and the player stopped at walls. Keyboard input in the live game will be checked in PAC-14. | 2026-12-11, PAC-5 and PAC-4 |
+| AT-PLR-01 | Arrow keys (and WASD if supported), push into walls | Moves in 4 directions, never crosses a wall | Tanya | In PAC-5, the player stayed in corridors and stopped at walls on the test map and in 3000 random steps on 20 generated mazes. In the PAC-4 demo, arrow keys and WASD produced movement commands, and the player stopped at walls. In PAC-14, with SDL's dummy video driver, arrow keys and WASD moved the player in the generated maze. The player stopped at a wall. | 2026-12-11, PAC-5 and PAC-4; 2026-12-15, PAC-14, `a9ba710` |
 | AT-PLR-02 | Get caught by a ghost | One life lost, respawn in the middle. 3 lives at start. Game over at 0 | Tanya | | |
 | AT-PLR-03 | Eat every pacgum | Level won, next level starts | Tanya | | |
 | **VI.3 — Ghosts** | | | | | |
 | AT-GHO-01 | Watch the ghosts | They move through corridors on their own and chase the player | Tanya | Partial, without a window: on the seed-42 maze, every ghost was closer to a standing player after 3 s. On test maps, ghosts took the shortest way and turned back only at a dead end. | 2026-12-14, PAC-7 |
 | AT-GHO-02 | Eat a super-pacgum, catch a ghost | Ghosts flee while edible. An eaten ghost respawns in its corner after a delay | Tanya | Partial, without a window: frightened ghosts moved further from the player. A met ghost (same or swapped cells) went to its corner, did not move or collide while eaten, and chased again after `ghost_respawn_s`. | 2026-12-14, PAC-7 |
 | **VI.4 / VI.6 — Pacgums and scoring** | | | | | |
-| AT-SCO-01 | Eat a pacgum, a super-pacgum, a ghost | Score shown in the HUD increases by X / Y / Z from the config | Tanya | Partial, without a window: pacgum and super-pacgum add their config points. In PAC-7, an eaten ghost adds its config points. The HUD is checked in PAC-14. | 2026-12-11, PAC-5; 2026-12-14, PAC-7 |
+| AT-SCO-01 | Eat a pacgum, a super-pacgum, a ghost | Score shown in the HUD increases by X / Y / Z from the config | Tanya | Partial. Core tests verified the configured points for pacgums, super-pacgums, and eaten ghosts. In PAC-14, with SDL's dummy video driver, the renderer received the updated score after a pacgum was eaten. The score increased by 10 with the bundled config and by 37 with the custom config. Ainur verified in a desktop window that the maze and HUD were fully visible and the score was readable during play. | 2026-12-11, PAC-5; 2026-12-14, PAC-7; 2026-12-15, PAC-14, `a9ba710` |
 | AT-SCO-02 | Eat a super-pacgum and wait | Ghosts return to chasing after the configured time | Tanya | Partial, without a window: ghosts became frightened in the tick the super-pacgum was eaten and chased again after `frightened_s`. | 2026-12-14, PAC-7 |
 | AT-SCO-03 | Lose a life, lose a level | Score unchanged (never decreases) | Tanya | | |
 | **VI.5 — Cheat mode** | | | | | |
