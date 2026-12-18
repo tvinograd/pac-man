@@ -78,22 +78,28 @@ class GameSession:
         self.level_index = index
         self.level = self.config.levels[index]
         self.maze = self.mazes[index]
-        start = spawn_cell(self.maze)
-        self.player = Player(start, PLAYER_SPEED)
-        cells = set(distances(self.maze, start))
+        self.start = spawn_cell(self.maze)
+        cells = set(distances(self.maze, self.start))
         w, h = self.maze.width, self.maze.height
         corners = {(0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1)}
-        self.super_pacgums = (corners & cells) - {start}
-        self.pacgums = cells - self.super_pacgums - {start}
-        self.ghosts = [Ghost(c, GHOST_SPEED) for c in sorted(corners & cells)]
-        self.frightened_left = 0.0
+        self.super_pacgums = (corners & cells) - {self.start}
+        self.pacgums = cells - self.super_pacgums - {self.start}
+        self.ghost_homes = sorted(corners & cells)
         self.time_left = self.level.max_time_s
+        self._reset_entities()
+
+    def _reset_entities(self) -> None:
+        """Put the player in the middle and each ghost in its corner.
+
+        Used at the start of a level and after a life is lost. The ghosts
+        chase again, and a frightened period ends.
+        """
+        self.player = Player(self.start, PLAYER_SPEED)
+        self.ghosts = [Ghost(home, GHOST_SPEED) for home in self.ghost_homes]
+        self.frightened_left = 0.0
 
     def step(self, dt_s: float, commands: Commands) -> TickResult:
-        """Advance the game by dt_s seconds (tick steps 2 to 6).
-
-        Touching a chasing ghost does nothing yet: lives come in PAC-8.
-        """
+        """Advance the game by dt_s seconds (tick steps 2 to 7)."""
         if commands.direction is not None:
             self.player.wanted = commands.direction
         events: list[Event] = []
@@ -111,7 +117,9 @@ class GameSession:
                 self._frighten_ghosts()
         ghosts_from = [cell_of(g.position) for g in self.ghosts]
         self._move_ghosts(dt_s)
-        self._eat_ghosts(player_from, ghosts_from, events)
+        self._meet_ghosts(player_from, ghosts_from, events)
+        if self.lives == 0:
+            events.append(Event.LOST)
         return TickResult(self._snapshot(), tuple(events))
 
     def _advance_timers(self, dt_s: float) -> None:
@@ -143,11 +151,13 @@ class GameSession:
                 ghost.distances = field
                 ghost.move(self.maze, dt_s)
 
-    def _eat_ghosts(self, player_from: Cell, ghosts_from: list[Cell],
-                    events: list[Event]) -> None:
-        """Eat each frightened ghost the player meets (tick step 6).
+    def _meet_ghosts(self, player_from: Cell, ghosts_from: list[Cell],
+                     events: list[Event]) -> None:
+        """Handle the ghosts the player meets (tick step 6).
 
         They meet if they are in the same cell or swapped cells this tick.
+        A frightened ghost is eaten. A chasing ghost costs a life, and
+        everyone goes back to their start; an eaten ghost does nothing.
         """
         player_to = cell_of(self.player.position)
         for ghost, ghost_from in zip(self.ghosts, ghosts_from):
@@ -158,6 +168,11 @@ class GameSession:
                 ghost.send_home(self.config.ghost_respawn_s)
                 self.score += self.config.scoring.ghost
                 events.append(Event.GHOST_EATEN)
+            elif met and ghost.mode is GhostMode.CHASE:
+                self.lives -= 1
+                events.append(Event.LIFE_LOST)
+                self._reset_entities()
+                return
 
     def _snapshot(self) -> Snapshot:
         """Return the current state for drawing."""
