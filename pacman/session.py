@@ -124,10 +124,18 @@ class GameSession:
     def _end_tick(self, events: list[Event]) -> None:
         """Add the event that ends the game, if any (tick step 7).
 
-        First match wins: no lives left, then time is up.
+        First match wins: no lives left, then no dots left, then time
+        is up. A cleared level starts the next one in this same tick, so
+        the snapshot already shows the new maze. Score and lives are kept.
         """
         if self.lives == 0:
             events.append(Event.LOST)
+        elif not self.pacgums and not self.super_pacgums:
+            if self.level_index == len(self.config.levels) - 1:
+                events.append(Event.WON)
+            else:
+                events.append(Event.LEVEL_CLEARED)
+                self._start_level(self.level_index + 1)
         elif self.time_left <= 0:
             events.append(Event.LOST)
 
