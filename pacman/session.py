@@ -118,12 +118,22 @@ class GameSession:
         ghosts_from = [cell_of(g.position) for g in self.ghosts]
         self._move_ghosts(dt_s)
         self._meet_ghosts(player_from, ghosts_from, events)
-        if self.lives == 0:
-            events.append(Event.LOST)
+        self._end_tick(events)
         return TickResult(self._snapshot(), tuple(events))
 
+    def _end_tick(self, events: list[Event]) -> None:
+        """Add the event that ends the game, if any (tick step 7).
+
+        First match wins: no lives left, then time is up.
+        """
+        if self.lives == 0:
+            events.append(Event.LOST)
+        elif self.time_left <= 0:
+            events.append(Event.LOST)
+
     def _advance_timers(self, dt_s: float) -> None:
-        """Count down the frightened and respawn timers (tick step 3)."""
+        """Count down the level, frightened and respawn timers."""
+        self.time_left = max(0.0, self.time_left - dt_s)
         if self.frightened_left > 0:
             self.frightened_left -= dt_s
             if self.frightened_left <= 0:
