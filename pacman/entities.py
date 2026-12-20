@@ -116,7 +116,9 @@ class Ghost(MovingEntity):
         options = [d for d in Direction if is_open(maze, cell, d)]
         if self.direction and len(options) > 1:
             dx, dy = self.direction.value
-            options.remove(Direction((-dx, -dy)))
+            back = Direction((-dx, -dy))
+            if back in options:
+                options.remove(back)
 
         def steps(direction: Direction) -> int:
             dx, dy = direction.value
