@@ -4,8 +4,8 @@ import math
 from collections import deque
 
 from pacman.contracts import (
-    Cell, Commands, Direction, Event, GameConfig, GhostMode, GhostView,
-    MazeView, Position, Snapshot, TickResult
+    Cell, Cheat, Commands, Direction, Event, GameConfig, GhostMode,
+    GhostView, MazeView, Position, Snapshot, TickResult
 )
 from pacman.entities import Ghost, Player, is_open
 from pacman.maze import build_maze
@@ -14,6 +14,11 @@ PLAYER_SPEED = 4.0
 """Player speed in cells per second."""
 GHOST_SPEED = 3.0
 """Ghost speed in cells per second, slower so the player can escape."""
+CHEAT_SPEED = 8.0
+"""Player speed while the speed cheat is on."""
+TOGGLES = frozenset({
+    Cheat.TOGGLE_INVINCIBLE, Cheat.TOGGLE_FREEZE, Cheat.TOGGLE_SPEED})
+"""Cheats that stay on until sent again; the others act once."""
 
 
 def cell_of(position: Position) -> Cell:
@@ -71,6 +76,7 @@ class GameSession:
             self.mazes = [build_maze(level) for level in config.levels]
         self.score = 0
         self.lives = config.lives
+        self.active_cheats: set[Cheat] = set()
         self._start_level(0)
 
     def _start_level(self, index: int) -> None:
@@ -99,10 +105,12 @@ class GameSession:
         self.frightened_left = 0.0
 
     def step(self, dt_s: float, commands: Commands) -> TickResult:
-        """Advance the game by dt_s seconds (tick steps 2 to 7)."""
+        """Advance the game by dt_s seconds (tick steps 1 to 7)."""
+        events: list[Event] = []
+        if self._apply_cheats(commands.cheats, events):
+            return TickResult(self._snapshot(), tuple(events))
         if commands.direction is not None:
             self.player.wanted = commands.direction
-        events: list[Event] = []
         self._advance_timers(dt_s)
         player_from = cell_of(self.player.position)
         for cell in self.player.move(self.maze, dt_s):
@@ -121,6 +129,24 @@ class GameSession:
         self._end_tick(events)
         return TickResult(self._snapshot(), tuple(events))
 
+    def _apply_cheats(self, cheats: frozenset[Cheat],
+                      events: list[Event]) -> bool:
+        """Apply the cheat commands (tick step 1).
+
+        Return True if a level skip ended the tick.
+        """
+        self.active_cheats ^= cheats & TOGGLES
+        if Cheat.ADD_LIFE in cheats:
+            self.lives += 1
+        if Cheat.TOGGLE_SPEED in self.active_cheats:
+            self.player.speed = CHEAT_SPEED
+        else:
+            self.player.speed = PLAYER_SPEED
+        if Cheat.SKIP_LEVEL in cheats:
+            self._clear_level(events)
+            return True
+        return False
+
     def _end_tick(self, events: list[Event]) -> None:
         """Add the event that ends the game, if any (tick step 7).
 
@@ -131,13 +157,17 @@ class GameSession:
         if self.lives == 0:
             events.append(Event.LOST)
         elif not self.pacgums and not self.super_pacgums:
-            if self.level_index == len(self.config.levels) - 1:
-                events.append(Event.WON)
-            else:
-                events.append(Event.LEVEL_CLEARED)
-                self._start_level(self.level_index + 1)
+            self._clear_level(events)
         elif self.time_left <= 0:
             events.append(Event.LOST)
+
+    def _clear_level(self, events: list[Event]) -> None:
+        """Start the next level, or win the game after the last one."""
+        if self.level_index == len(self.config.levels) - 1:
+            events.append(Event.WON)
+        else:
+            events.append(Event.LEVEL_CLEARED)
+            self._start_level(self.level_index + 1)
 
     def _advance_timers(self, dt_s: float) -> None:
         """Count down the level, frightened and respawn timers."""
@@ -162,7 +192,12 @@ class GameSession:
                 ghost.mode = GhostMode.FRIGHTENED
 
     def _move_ghosts(self, dt_s: float) -> None:
-        """Move every ghost that is not eaten (tick step 5)."""
+        """Move every ghost that is not eaten (tick step 5).
+
+        Nothing moves while the freeze cheat is on.
+        """
+        if Cheat.TOGGLE_FREEZE in self.active_cheats:
+            return
         field = distances(self.maze, cell_of(self.player.position))
         for ghost in self.ghosts:
             if ghost.mode is not GhostMode.EATEN:
@@ -175,8 +210,10 @@ class GameSession:
 
         They meet if they are in the same cell or swapped cells this tick.
         A frightened ghost is eaten. A chasing ghost costs a life, and
-        everyone goes back to their start; an eaten ghost does nothing.
+        everyone goes back to their start, unless the player is
+        invincible. An eaten ghost does nothing.
         """
+        invincible = Cheat.TOGGLE_INVINCIBLE in self.active_cheats
         player_to = cell_of(self.player.position)
         for ghost, ghost_from in zip(self.ghosts, ghosts_from):
             ghost_to = cell_of(ghost.position)
@@ -186,7 +223,7 @@ class GameSession:
                 ghost.send_home(self.config.ghost_respawn_s)
                 self.score += self.config.scoring.ghost
                 events.append(Event.GHOST_EATEN)
-            elif met and ghost.mode is GhostMode.CHASE:
+            elif met and ghost.mode is GhostMode.CHASE and not invincible:
                 self.lives -= 1
                 events.append(Event.LIFE_LOST)
                 self._reset_entities()
@@ -205,5 +242,5 @@ class GameSession:
             lives=self.lives,
             level=self.level_index + 1,
             time_left_s=self.time_left,
-            active_cheats=frozenset(),
+            active_cheats=frozenset(self.active_cheats),
         )
