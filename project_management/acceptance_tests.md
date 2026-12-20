@@ -34,26 +34,26 @@ Record results after the integrated run.
 | AT-HS-04 | Save 11+ scores | Exactly 10 kept, sorted by score | Ainur | | |
 | **VI.1 — Level structure** | | | | | |
 | AT-LVL-01 | Start two new games | Level 1 maze identical (fixed seed) | Tanya | Two CLI starts with the bundled config produced identical first-level wall grids. | 2026-12-15, PAC-14, `a9ba710` |
-| AT-LVL-02 | Reach level 2 in two new games | Mazes differ | Tanya | | |
+| AT-LVL-02 | Reach level 2 in two new games | Mazes differ | Tanya | Partial, without a window: two new games had the same level 1 maze and different level 2 mazes. | 2026-12-20, PAC-8 |
 | AT-LVL-03 | Inspect level 1 | Walls and corridors, pacgums in most corridors, 4 super-pacgums and 4 ghosts in the corners, player in the middle | Tanya | Partial, without a window: the player starts on the open cell nearest the middle, pacgums are on every reachable cell, super-pacgums in the 4 corners. In PAC-7, one ghost starts in each of the 4 corners. | 2026-12-11, PAC-5; 2026-12-14, PAC-7 |
 | **VI.2 — Player** | | | | | |
 | AT-PLR-01 | Arrow keys (and WASD if supported), push into walls | Moves in 4 directions, never crosses a wall | Tanya | In PAC-5, the player stayed in corridors and stopped at walls on the test map and in 3000 random steps on 20 generated mazes. In the PAC-4 demo, arrow keys and WASD produced movement commands, and the player stopped at walls. In PAC-14, with SDL's dummy video driver, arrow keys and WASD moved the player in the generated maze. The player stopped at a wall. | 2026-12-11, PAC-5 and PAC-4; 2026-12-15, PAC-14, `a9ba710` |
-| AT-PLR-02 | Get caught by a ghost | One life lost, respawn in the middle. 3 lives at start. Game over at 0 | Tanya | | |
-| AT-PLR-03 | Eat every pacgum | Level won, next level starts | Tanya | | |
+| AT-PLR-02 | Get caught by a ghost | One life lost, respawn in the middle. 3 lives at start. Game over at 0 | Tanya | Partial, without a window: a new game had 3 lives. On the test map, a chasing ghost took one life, the player went back to the start cell and the ghosts to their corners, and the game ended with `LOST` at 0 lives. On level 1, a player standing still lost a life at 4.5 s, 9 s and 13.5 s, then the game was lost. | 2026-12-20, PAC-8 |
+| AT-PLR-03 | Eat every pacgum | Level won, next level starts | Tanya | Partial, without a window: a script that walks to the nearest dot, with invincibility and speed on, ate every pacgum and super-pacgum on each level. Each cleared level returned `LEVEL_CLEARED` with the next level's maze, size and full timer in the same tick. | 2026-12-20, PAC-8 |
 | **VI.3 — Ghosts** | | | | | |
 | AT-GHO-01 | Watch the ghosts | They move through corridors on their own and chase the player | Tanya | Partial, without a window: on the seed-42 maze, every ghost was closer to a standing player after 3 s. On test maps, ghosts took the shortest way and turned back only at a dead end. | 2026-12-14, PAC-7 |
 | AT-GHO-02 | Eat a super-pacgum, catch a ghost | Ghosts flee while edible. An eaten ghost respawns in its corner after a delay | Tanya | Partial, without a window: frightened ghosts moved further from the player. A met ghost (same or swapped cells) went to its corner, did not move or collide while eaten, and chased again after `ghost_respawn_s`. | 2026-12-14, PAC-7 |
 | **VI.4 / VI.6 — Pacgums and scoring** | | | | | |
 | AT-SCO-01 | Eat a pacgum, a super-pacgum, a ghost | Score shown in the HUD increases by X / Y / Z from the config | Tanya | Partial. Core tests verified the configured points for pacgums, super-pacgums, and eaten ghosts. In PAC-14, with SDL's dummy video driver, the renderer received the updated score after a pacgum was eaten. The score increased by 10 with the bundled config and by 37 with the custom config. Ainur verified in a desktop window that the maze and HUD were fully visible and the score was readable during play. | 2026-12-11, PAC-5; 2026-12-14, PAC-7; 2026-12-15, PAC-14, `a9ba710` |
 | AT-SCO-02 | Eat a super-pacgum and wait | Ghosts return to chasing after the configured time | Tanya | Partial, without a window: ghosts became frightened in the tick the super-pacgum was eaten and chased again after `frightened_s`. | 2026-12-14, PAC-7 |
-| AT-SCO-03 | Lose a life, lose a level | Score unchanged (never decreases) | Tanya | | |
+| AT-SCO-03 | Lose a life, lose a level | Score unchanged (never decreases) | Tanya | Partial, without a window: in a game without cheats the score never dropped while 3 lives were lost. A time-out kept the score and lives. | 2026-12-20, PAC-8 |
 | **VI.5 — Cheat mode** | | | | | |
-| AT-CHT-01 | Use each cheat: invincible, skip level, freeze, +lives, speed | Each works and is listed in the instructions | Tanya + Ainur | | |
-| AT-CHT-02 | Skip the last level with the cheat | Real Victory screen and name entry | Tanya | | |
+| AT-CHT-01 | Use each cheat: invincible, skip level, freeze, +lives, speed | Each works and is listed in the instructions | Tanya + Ainur | Partial, without a window: invincibility kept all lives for 10 s on the test map; skip level gave `LEVEL_CLEARED`; frozen ghosts did not move for 3 s; extra life added one life; speed moved the player 0.8 cells in 0.1 s instead of 0.4. Keys and instructions come with the UI. | 2026-12-20, PAC-8 |
+| AT-CHT-02 | Skip the last level with the cheat | Real Victory screen and name entry | Tanya | Partial, without a window: nine level skips reached level 10 with the score kept, and the tenth returned `WON`. The Victory screen comes with PAC-15. | 2026-12-20, PAC-8 |
 | **VI.7 — Game progression** | | | | | |
 | AT-PRG-01 | New game → lose lives, eat pellets → win or lose → enter name → menu | Works end to end | Tanya | | |
-| AT-PRG-02 | Clear levels | ≥10 levels. Score and lives kept between levels | Tanya | | |
-| AT-PRG-03 | Let the level timer run out | The documented time-out rule is applied | Tanya | | |
+| AT-PRG-02 | Clear levels | ≥10 levels. Score and lives kept between levels | Tanya | Partial, without a window: the script cleared all 10 levels by eating every dot and got 9 × `LEVEL_CLEARED`, then `WON`. The score only rose and the 3 lives were kept. | 2026-12-20, PAC-8 |
+| AT-PRG-03 | Let the level timer run out | The documented time-out rule is applied | Tanya | Partial, without a window: the level timer counted down to 0 and the game ended with `LOST` (Game Over), the score kept. | 2026-12-20, PAC-8 |
 | AT-PRG-04 | Pause and resume during play | Game and timers stop, then continue | Tanya | | |
 | **VI.8 — User interface** | | | | | |
 | AT-UI-01 | Open the game | Start Game, View Highscores, Instructions (controls and rules), Exit all work | Ainur | | |
@@ -93,3 +93,4 @@ Record results after the integrated run.
 ## Bugs found / fixed
 | Bug key | Test ID | Date | Description (config, seed, steps) | Found by | Fixed in PR | Verified |
 |---|---|---|---|---|---|---|
+| — | AT-GHO-01 | 2026-12-20 | Bundled config, random level 2, ticks of 1/60 s: a ghost chose twice at one cell centre and treated a wall as its way back, so the game crashed with `ValueError`. | Tanya | PAC-8 | Full-game script, 3 runs without a crash |

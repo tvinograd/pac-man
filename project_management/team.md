@@ -34,6 +34,7 @@ rehearsal. README: each of us writes the sections for our own parts.
 | D7 | 2026-12-06 | Level time-out | Game Over, score kept (not restarting the level) | Simple, clear end, and the score is never lost | Tanya |
 | D8 | 2026-12-10 | Which graphics library to use | Use Pygame (PAC-13) | The probe verified window creation, drawing, and keyboard input on WSL2. The [README](../README.md#graphics-backend) lists the MiniLibX equivalents. | Ainur |
 | D9 | 2026-12-14 | Ghost movement (PAC-7) | BFS step counts from the player's cell: chase takes the fewest steps, flee the most, ties in a fixed direction order. An eaten ghost waits in its corner. Losing a life to a ghost comes with lives in PAC-8 | Follows the corridors, cheap on our maze sizes, same input gives the same moves | Tanya |
+| D10 | 2026-12-18 | What the UI gets when a level is cleared (PAC-8, PAC-14) | All level mazes are built when the game starts. The tick that clears a level returns `LEVEL_CLEARED` with a snapshot of the next level | A generator error can only happen at the start; the UI sees the event and the new maze size together | Tanya, to confirm with Ainur |
 
 ## Blockers and conflicts
 | Date | What happened | Impact | How it was solved, by whom | Ticket | Resolved |
@@ -50,6 +51,9 @@ Record completed work from Jira and merged PRs.
 | Graphics backend choice and probe | Ainur | Tanya | [PAC-13](https://frommonday.atlassian.net/browse/PAC-13), [PR #5](https://github.com/tvinograd/pac-man/pull/5) |
 | First playable level | Tanya | Ainur | [PAC-5](https://frommonday.atlassian.net/browse/PAC-5), [PR #6](https://github.com/tvinograd/pac-man/pull/6) |
 | Test maze rendering and input | Ainur | Tanya | [PAC-4](https://frommonday.atlassian.net/browse/PAC-4), [PR #7](https://github.com/tvinograd/pac-man/pull/7) |
+| Ghosts: chase, flee and respawn | Tanya | Ainur | [PAC-7](https://frommonday.atlassian.net/browse/PAC-7), [PR #8](https://github.com/tvinograd/pac-man/pull/8) |
+| Config loader | Ainur | Tanya | [PAC-6](https://frommonday.atlassian.net/browse/PAC-6), [PR #9](https://github.com/tvinograd/pac-man/pull/9) |
+| UI connected to the game session (first joint run) | Ainur | Tanya | [PAC-14](https://frommonday.atlassian.net/browse/PAC-14), [PR #10](https://github.com/tvinograd/pac-man/pull/10) |
 
 ## Risks
 
