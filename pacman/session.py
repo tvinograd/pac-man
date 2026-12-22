@@ -77,6 +77,7 @@ class GameSession:
         self.score = 0
         self.lives = config.lives
         self.active_cheats: set[Cheat] = set()
+        self.finished = False
         self._start_level(0)
 
     def _start_level(self, index: int) -> None:
@@ -105,7 +106,12 @@ class GameSession:
         self.frightened_left = 0.0
 
     def step(self, dt_s: float, commands: Commands) -> TickResult:
-        """Advance the game by dt_s seconds (tick steps 1 to 7)."""
+        """Advance the game by dt_s seconds (tick steps 1 to 7).
+
+        After LOST or WON the game is over: nothing changes any more.
+        """
+        if self.finished:
+            return TickResult(self._snapshot(), ())
         events: list[Event] = []
         if self._apply_cheats(commands.cheats, events):
             return TickResult(self._snapshot(), tuple(events))
@@ -156,15 +162,18 @@ class GameSession:
         """
         if self.lives == 0:
             events.append(Event.LOST)
+            self.finished = True
         elif not self.pacgums and not self.super_pacgums:
             self._clear_level(events)
         elif self.time_left <= 0:
             events.append(Event.LOST)
+            self.finished = True
 
     def _clear_level(self, events: list[Event]) -> None:
         """Start the next level, or win the game after the last one."""
         if self.level_index == len(self.config.levels) - 1:
             events.append(Event.WON)
+            self.finished = True
         else:
             events.append(Event.LEVEL_CLEARED)
             self._start_level(self.level_index + 1)
