@@ -135,6 +135,7 @@ lives carry over. Winning the last level wins the game. At the end of a tick the
 rule applies: no lives left → Game Over, even if the last pacgum was eaten in that tick; no
 pacgums or super-pacgums left → next level or victory; time is up → Game Over with the score kept. We chose Game
 Over over restarting the level because it is a simple, clear end and the score is never lost.
+After Game Over or victory the game is over: further ticks change nothing.
 
 Cheat mode: when `cheats_enabled` is true, the UI may send cheats, and the session applies them
 first in the tick. Invincibility (chasing ghosts take no life), ghost freeze and double speed
