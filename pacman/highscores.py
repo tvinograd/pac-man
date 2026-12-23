@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+from contextlib import suppress
 from dataclasses import dataclass
 import json
+from os import replace
 from pathlib import Path
 import sys
+from tempfile import NamedTemporaryFile
 
 from pacman.contracts import GameConfig
 
@@ -16,6 +19,14 @@ class HighscoreEntry:
 
     name: str
     score: int
+
+
+@dataclass(frozen=True)
+class AddHighscoreResult:
+    """Report whether a new entry was saved and any error that stopped it."""
+
+    saved: bool
+    error: str | None = None
 
 
 class HighscoreStore:
@@ -45,6 +56,29 @@ class HighscoreStore:
             return ()
 
         return _top_ten(entries)
+
+    def add(self, name: str, score: int) -> AddHighscoreResult:
+        """Save a result if it qualifies for the top ten."""
+        try:
+            entry = _validate_entry(name, score)
+        except ValueError as error:
+            return AddHighscoreResult(saved=False, error=str(error))
+
+        try:
+            entries = self._read_entries()
+            entries.append(entry)
+            top = _top_ten(entries)
+            if not any(candidate is entry for candidate in top):
+                return AddHighscoreResult(saved=False)
+
+            self._write_entries(top)
+        except (OSError, ValueError, RecursionError) as error:
+            return AddHighscoreResult(
+                saved=False,
+                error=f"Cannot save highscores to '{self.path}': {error}",
+            )
+
+        return AddHighscoreResult(saved=True)
 
     def _read_entries(self) -> list[HighscoreEntry]:
         """Read valid entries in file order."""
@@ -77,6 +111,28 @@ class HighscoreStore:
                 file=sys.stderr,
             )
         return entries
+
+    def _write_entries(self, entries: tuple[HighscoreEntry, ...]) -> None:
+        """Replace the old file only after writing and closing the new one."""
+        records = [
+            {"name": entry.name, "score": entry.score} for entry in entries
+        ]
+        temporary_path: Path | None = None
+        try:
+            with NamedTemporaryFile(
+                mode="w", encoding="utf-8", dir=self.path.parent, delete=False
+            ) as file:
+                temporary_path = Path(file.name)
+                json.dump(records, file, ensure_ascii=False, indent=2)
+                file.write("\n")
+
+            replace(temporary_path, self.path)
+            temporary_path = None
+        finally:
+            if temporary_path is not None:
+                with suppress(OSError):
+                    temporary_path.unlink()
+
 
 def _validate_entry(name: object, score: object) -> HighscoreEntry:
     """Build a validated entry or raise ValueError for invalid input."""
