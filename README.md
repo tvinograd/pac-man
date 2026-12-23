@@ -98,12 +98,12 @@ What we found in the package's source, and how we handle it:
 - With `perfect=False`, version 2.1.0 removes dead ends, which suits a chase game.
 
 ## Implementation
-**TODO**: losing a life to a ghost, lives, level timer, levels, cheat mode, time-out rule.
-
 `GameSession` (`pacman/session.py`) is the only class that changes the game state. Each call to
-`step(dt_s, commands)` stores the requested direction, counts down the ghost timers, moves the
-player, then the ghosts, checks whether the player meets a ghost, and returns a `Snapshot` and the
-events of the tick. Pacgums go on every reachable cell except the spawn cell, and super-pacgums and
+`step(dt_s, commands)` applies the cheats, stores the requested direction, counts down the level
+and ghost timers, moves the player, then the ghosts, checks whether the player meets a ghost,
+checks whether the level or the game ends, and returns a `Snapshot` and the events of the tick.
+All level mazes are generated when the game starts, so a generator error can only stop a game at
+its start. Pacgums go on every reachable cell except the spawn cell, and super-pacgums and
 the four ghosts on the four corners. Each pacgum, super-pacgum and eaten ghost adds its points from
 the config.
 
@@ -125,6 +125,22 @@ ghost that is not eaten frightened for `frightened_s` seconds. The player and a 
 are in the same cell or swapped cells during the tick. A frightened ghost that is met is eaten: it
 goes straight back to its corner and waits there for `ghost_respawn_s` seconds, without touching the
 player, then chases again.
+
+Lives and levels: the player starts with `lives` from the config. A chasing ghost that meets the
+player takes a life: the player goes back to the middle, every ghost goes back to its corner and
+chases, and any frightened time ends. The level timer keeps running. Each level lasts at most
+`max_time_s` seconds. A level is won when every pacgum and super-pacgum is eaten: in the same tick
+the next level starts with a full timer, so the returned snapshot already shows its maze. Score and
+lives carry over. Winning the last level wins the game. At the end of a tick the first matching
+rule applies: no lives left → Game Over, even if the last pacgum was eaten in that tick; no
+pacgums or super-pacgums left → next level or victory; time is up → Game Over with the score kept. We chose Game
+Over over restarting the level because it is a simple, clear end and the score is never lost.
+After Game Over or victory the game is over: further ticks change nothing.
+
+Cheat mode: when `cheats_enabled` is true, the UI may send cheats, and the session applies them
+first in the tick. Invincibility (chasing ghosts take no life), ghost freeze and double speed
+(8 cells per second) are switched on and off, and stay on across lives and levels. Extra life adds
+one life. Level skip wins the current level at once. A new game starts with every cheat off.
 
 ### Graphics backend
 
