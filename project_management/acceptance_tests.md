@@ -28,10 +28,10 @@ Record results after the integrated run.
 | AT-MAZE-01 | Re-install the wheel (`make install`), play | The game still works. The adapter calls `MazeGenerator(..., perfect=False)` | Tanya | In PAC-3, after `make install`, `build_maze` returned a 19×15 maze. Seed 42 repeated and seed `None` produced different mazes. In PAC-14, the CLI opened a generated maze using the existing installation. | 2026-12-08, PAC-3; 2026-12-15, PAC-14, `a9ba710` |
 | AT-MAZE-02 | Force a generator failure (invalid size or generator error) | Clear message, back to the menu, no traceback | Tanya | Partial. In PAC-3, invalid sizes raised `MazeError` with a clear message. In PAC-14, a simulated generator failure at CLI startup printed a clear error and exited with status 1 without a traceback. Return to the main menu is pending under PAC-9. | 2026-12-08, PAC-3; 2026-12-15, PAC-14, `a9ba710` |
 | **V.5 — Highscores** | | | | | |
-| AT-HS-01 | No highscore file → play → enter name → quit → restart | The score appears in the menu's highscore view | Ainur | | |
-| AT-HS-02 | Corrupt JSON, wrong structure, read-only folder | No crash. Board reset or kept, clear message | Ainur | | |
-| AT-HS-03 | Name with 11+ characters, symbols, empty name | Rejected or trimmed to ≤10 alphanumeric/space characters | Ainur | | |
-| AT-HS-04 | Save 11+ scores | Exactly 10 kept, sorted by score | Ainur | | |
+| AT-HS-01 | No highscore file → play → enter name → quit → restart | The score appears in the menu's highscore view | Ainur | Partial. A new store instance loaded the saved score. The full game and menu flow remains to be tested. | 2026-12-23, PAC-10 |
+| AT-HS-02 | Corrupt JSON, wrong structure, read-only folder | No crash. Board reset or kept, clear message | Ainur | Passed. Corrupt files produced a warning. Simulated permission errors preserved the original file. | 2026-12-23, PAC-10 |
+| AT-HS-03 | Name with 11+ characters, symbols, empty name | Rejected or trimmed to ≤10 alphanumeric/space characters | Ainur | Passed. Empty, blank, oversized and invalid names were rejected, along with negative and boolean scores. | 2026-12-23, PAC-10 |
+| AT-HS-04 | Save 11+ scores | Exactly 10 kept, sorted by score | Ainur | Passed. After adding 12 scores, only the ten highest remained. Equal scores kept their original order. | 2026-12-23, PAC-10 |
 | **VI.1 — Level structure** | | | | | |
 | AT-LVL-01 | Start two new games | Level 1 maze identical (fixed seed) | Tanya | Two CLI starts with the bundled config produced identical first-level wall grids. | 2026-12-15, PAC-14, `a9ba710` |
 | AT-LVL-02 | Reach level 2 in two new games | Mazes differ | Tanya | Partial, without a window: two new games had the same level 1 maze and different level 2 mazes. | 2026-12-20, PAC-8 |

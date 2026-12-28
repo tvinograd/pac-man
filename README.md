@@ -67,9 +67,11 @@ random seed.
 The HUD shows the score, remaining lives, current level, and the configured time limit for the first level.
 
 ## Highscore
-**TODO** (PAC-10): storage location and format, validation rules (name 1–10 alphanumeric/space
-characters, non-negative integer score, Top 10), behaviour on a missing or corrupt file, and why we
-chose this design.
+
+The top 10 scores are stored in `highscores.json` by default.
+Names accept up to 10 letters, digits and spaces. Scores must be
+non-negative integers. We chose JSON for its simplicity and readability.
+Corrupt files are preserved, and failed saves leave existing scores intact.
 
 ## Maze Generation
 Mazes come from the assigned package `mazegenerator` 2.1.0, installed unmodified from
